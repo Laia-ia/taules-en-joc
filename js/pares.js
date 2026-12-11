@@ -274,6 +274,15 @@
     return h('div', { class: 'card' }, h('h3', null, '🔒 Seguretat'),
       h('div', { class: 'row-btns' },
         h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { M.state.pin = null; M.save(); M.go('pares?' + Date.now()); } }, 'Canvia el PIN'),
-        h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: () => { unlocked = false; M.go(M.me() ? 'inici' : 'perfils'); } }, 'Surt i bloqueja')));
+        h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: () => { unlocked = false; M.go(M.me() ? 'inici' : 'perfils'); } }, 'Surt i bloqueja')),
+      versio());
+  }
+
+  function versio() {
+    const v = window.VERSIO;
+    if (!v) return null;
+    const [a, m, d] = v.data.split('-').map(Number);
+    const mesos = ['de gener', 'de febrer', 'de març', 'd’abril', 'de maig', 'de juny', 'de juliol', 'd’agost', 'de setembre', 'd’octubre', 'de novembre', 'de desembre'];
+    return h('p', { class: 'muted small center', style: { marginTop: '14px' } }, `Taules en joc · versió ${v.numero} · ${d} ${mesos[m - 1]} de ${a}`);
   }
 })(window.M);
