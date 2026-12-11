@@ -28,12 +28,13 @@ Caixa d'eines (maneres diferents de multiplicar):
   - Multiplicar amb els dits (del 6 al 10) i els dits del 9.
   - Multiplicació egípcia (doblar i sumar).
   - Trenca la matriu (propietat distributiva: 7 × 6 = 5 × 6 + 2 × 6).
-  - Taula de Pitàgores amb rectangles i el "mirall" de la diagonal.
+  - Taula de Pitàgores (de l'1 al 10) amb rectangles i el "mirall" de la diagonal.
   - Taulell del 100 (patrons dels múltiples).
   - Cercle de les xifres (cada taula dibuixa una estrella).
 
 Jocs (a cada joc es poden triar les taules):
-  - Repàs intel·ligent: tria les preguntes segons el que costa a cada infant.
+  - Repàs intel·ligent: només pregunta les taules que l'infant ja ha estudiat i
+    prioritza les operacions que li costen.
   - Memòria: 4 nivells (6, 8, 12 o 16 cartes). Les cartes de resultat porten
     una matriu de punts com a ajuda.
   - Uneix les parelles.
@@ -41,10 +42,14 @@ Jocs (a cada joc es poden triar les taules):
     per mirar-ho abans de preguntar el total.
   - Taula amb forats: de tant en tant el forat és al multiplicador (5 × ? = 40).
   - Forats barrejats: operacions de diverses taules alhora (mínim dues taules).
-    Per defecte agafa les taules que l'infant ja ha treballat.
+    Per defecte agafa les taules que l'infant ja ha estudiat (es poden canviar).
   - Caça l'error.
   - Problemes de la vida real: el dibuix mostra tants grups com diu l'enunciat
     (3 capses → 3 capses), i "Ajuda'm a comptar" hi afegeix les coses de dins.
+
+Taules estudiades: una taula compta com a estudiada quan l'infant n'acaba la
+pràctica o hi passa una estona (20 segons) a la seva pantalla. A l'inici surten
+amb una ✓. El repàs intel·ligent i els forats barrejats es basen en aquestes.
 
 Estrelles i àlbum: cada activitat dona d'1 a 3 estrelles; cada 10 estrelles
 s'aconsegueix un adhesiu nou.

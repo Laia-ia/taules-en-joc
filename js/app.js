@@ -46,7 +46,7 @@
   M.routes.inici = function (main) {
     const p = M.me();
     // proposta del dia: la taula menys dominada entre les ja començades, o la següent sense començar
-    const started = M.TAULES.filter(n => M.tableSeen(n, p));
+    const started = M.studiedTables(p);
     const order = [2, 5, 10, 3, 4, 6, 9, 8, 7, 1, 0];
     let sug = started.filter(n => M.tableMastery(n, p) < 0.85).sort((a, b) => M.tableMastery(a, p) - M.tableMastery(b, p))[0];
     if (sug == null) sug = order.find(n => !started.includes(n));
@@ -59,14 +59,14 @@
         h('a', { class: 'sticker-progress', href: '#/album', 'aria-label': 'Àlbum' }, h('span', null, '🎁'), h('small', null, `${toNext} ★ per al proper adhesiu`))),
       h('a', { class: 'cta', href: '#/repas' },
         h('span', { class: 'cta-emoji' }, '🧠'),
-        h('span', null, h('b', null, 'Repàs intel·ligent'), h('small', null, '10 preguntes triades per a tu')),
+        h('span', null, h('b', null, 'Repàs intel·ligent'), h('small', null, started.length ? `De les taules que has estudiat: ${started.join(', ')}` : 'Primer estudia alguna taula')),
         h('span', { class: 'cta-go' }, '▶')),
-      h('a', { class: 'suggest', href: `#/taula/${sug}/${M.tableSeen(sug, p) ? 'practica' : 'entendre'}`, style: { '--c': M.color(sug) } },
+      h('a', { class: 'suggest', href: `#/taula/${sug}/${started.includes(sug) ? 'practica' : 'entendre'}`, style: { '--c': M.color(sug) } },
         h('span', { class: 'sg-n' }, String(sug)), h('span', null, h('small', null, 'Avui et proposo'), h('b', null, `La taula ${M.del(sug)}`)), h('span', { class: 'sg-e' }, M.AMICS[sug].e)),
       h('h2', { class: 'sec' }, 'Les taules'),
       h('div', { class: 'tables' }, M.TAULES.map(n => {
         const st = M.tableStars(n, p);
-        return h('a', { class: 'ttile', href: `#/taula/${n}`, style: { '--c': M.color(n) } },
+        return h('a', { class: 'ttile' + (started.includes(n) ? ' studied' : ''), href: `#/taula/${n}`, style: { '--c': M.color(n) }, title: started.includes(n) ? 'Estudiada' : null },
           h('span', { class: 'tt-e', 'aria-hidden': 'true' }, M.AMICS[n].e),
           h('span', { class: 'tt-n' }, String(n)),
           h('span', { class: 'tt-s', 'aria-label': st + ' estrelles' }, [1, 2, 3].map(i => h('i', { class: i <= st ? 'on' : '' }, '★'))));

@@ -50,6 +50,7 @@
     (inc.sessions || []).forEach(s => { if (!seen.has(s.d + s.mode)) cur.sessions.push(s); });
     cur.sessions.sort((a, b) => a.d - b.d);
     Object.assign(cur.tools, inc.tools || {});
+    cur.studied = Object.assign({}, inc.studied || {}, cur.studied || {});
   }
   function sanitize(p) {
     const base = M.newProfile(p.name, p.avatar);
@@ -57,7 +58,7 @@
       id: typeof p.id === 'string' ? p.id : base.id, created: p.created || Date.now(),
       facts: p.facts && typeof p.facts === 'object' ? p.facts : {}, stars: +p.stars || 0,
       stickers: Array.isArray(p.stickers) ? p.stickers : [], days: p.days || {}, sessions: Array.isArray(p.sessions) ? p.sessions : [],
-      tools: p.tools || {}, lastTables: Array.isArray(p.lastTables) ? p.lastTables : []
+      studied: p.studied && typeof p.studied === 'object' ? p.studied : {}, tools: p.tools || {}, lastTables: Array.isArray(p.lastTables) ? p.lastTables : []
     });
   }
   M.importProfiles = function (list) {
@@ -179,7 +180,9 @@
       h('p', { class: 'muted small' }, 'Cada casella és una operació. 3 × 7 i 7 × 3 compten com la mateixa.'), heat,
       h('div', { class: 'legend' }, h('span', { class: 'lg new' }, 'No feta'), h('span', { class: 'lg low' }, 'Costa'), h('span', { class: 'lg mid' }, 'En camí'), h('span', { class: 'lg good' }, 'Dominada'))));
     // taules
+    const st = M.studiedTables(p);
     wrap.append(h('div', { class: 'card' }, h('h3', null, 'Domini per taula'),
+      h('p', { class: 'muted small' }, 'Taules estudiades a «Les taules»: ' + (st.length ? st.join(', ') : 'encara cap') + '. Són les que fa servir «Forats barrejats» per defecte.'),
       h('div', { class: 'tbars' }, M.TAULES.map(n => { const m = M.tableMastery(n, p); return h('div', { class: 'tbar' }, h('b', { style: { color: M.color(n) } }, String(n)), h('div', { class: 'tbar-track' }, h('i', { style: { width: Math.round(m * 100) + '%', background: M.color(n) } })), h('small', null, Math.round(m * 100) + '%')); }))));
     // operacions que costen
     const hard = Object.entries(p.facts).filter(([, f]) => f.ko > 0).sort((a, b) => (b[1].ko - b[1].b) - (a[1].ko - a[1].b)).slice(0, 8);
@@ -209,7 +212,7 @@
           h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { const r = await M.editProfile(p); if (r) { M.save(); paint(); M._dash.refresh(); M.updateTop(); } } }, '✏️'),
           h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Reinicia el progrés', onclick: async () => {
             if (await M.confirm(`Vols esborrar tot el progrés de ${p.name}? Es mantindrà el perfil.`, 'Esborra el progrés', 'Cancel·la', true)) {
-              Object.assign(p, { facts: {}, stars: 0, stickers: [], days: {}, sessions: [], tools: {} }); M.save(); M._dash.refresh(); M.updateTop();
+              Object.assign(p, { facts: {}, stars: 0, stickers: [], days: {}, sessions: [], tools: {}, studied: {} }); M.save(); M._dash.refresh(); M.updateTop();
             } } }, '↺'),
           h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Elimina', onclick: async () => {
             if (await M.confirm(`Vols eliminar ${p.name} i tot el seu progrés? No es pot desfer.`, 'Elimina', 'Cancel·la', true)) {

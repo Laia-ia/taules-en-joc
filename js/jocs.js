@@ -88,6 +88,7 @@
       const ratio = firstOk / total;
       const stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : 1;
       M.logSession(mode, firstOk, total - firstOk, table != null ? { t: table } : null);
+      if (mode === 'taula' && table != null) M.markStudied(table);
       const uniq = [...new Map(missed.map(m => [M.key(m[0], m[1]), m])).values()];
       M.finish(container, {
         stars,
@@ -122,7 +123,7 @@
     let tables = opts.defaults ? opts.defaults() : M.defaultTables(exclude);
     const area = h('div', { class: 'game-area' });
     const picker = h('details', { class: 'picker card' },
-      h('summary', null, 'Taules: ', h('b', { class: 'picker-sum' }, tables.join(', '))),
+      h('summary', null, 'Taules: ', h('b', { class: 'picker-sum' }, tables.join(', ') || 'cap (toca per triar)')),
       M.tablePicker(tables, t => { tables = t; M.rememberTables(t); picker.querySelector('.picker-sum').textContent = t.join(', '); onStart(area, tables); }, { exclude, min }));
     main.append(picker, area);
     onStart(area, tables);
@@ -130,12 +131,18 @@
 
   /* ---------- Repàs intel·ligent ---------- */
   M.routes.repas = function (main) {
-    const p = M.me();
-    const seen = M.TAULES.filter(n => M.tableSeen(n, p));
-    let tables = [...new Set([...seen, ...M.defaultTables()])];
-    main.append(M.pageHead('Repàs intel·ligent', { back: 'inici', sub: 'Deu preguntes triades per a tu: més de les que costen.', emoji: '🧠', color: '#5b5bd6' }));
+    const tables = M.studiedTables();
+    main.append(M.pageHead('Repàs intel·ligent', { back: 'inici', sub: tables.length ? `Deu preguntes de les taules que has estudiat (${tables.join(', ')}), sobretot de les que costen.` : 'Deu preguntes triades per a tu.', emoji: '🧠', color: '#5b5bd6' }));
     const area = h('div');
     main.append(area);
+    if (!tables.length) {
+      area.append(h('div', { class: 'card center' },
+        h('p', { class: 'big-eq small' }, '📚'),
+        h('p', null, 'Encara no has estudiat cap taula.'),
+        h('p', { class: 'muted' }, 'El repàs fa preguntes de les taules que ja has treballat a «Les taules». Tria una taula, mira-la i fes-ne la pràctica: després ja podràs repassar.'),
+        h('a', { class: 'btn btn-primary', href: '#/inici' }, 'Anar a les taules')));
+      return;
+    }
     M.quiz(area, { questions: M.smartPick(tables, 10), mode: 'repas', again: () => M.go('repas?' + Date.now()) });
   };
 
@@ -471,15 +478,18 @@
   M.games.barreja = function (main) {
     gameShell(main, 'barreja', {
       min: 2,
-      defaults() {
-        const p = M.me();
-        const seen = M.TAULES.filter(n => n >= 2 && M.tableSeen(n, p));
-        if (seen.length >= 2) return seen;
-        const last = M.defaultTables().filter(n => n >= 2);
-        return last.length >= 2 ? last : [2, 3, 4, 5];
-      },
+      defaults() { return M.studiedTables(); },
       onStart(area, tables) {
-        if (tables.length < 2) { area.innerHTML = ''; area.append(h('p', { class: 'card center' }, 'Tria com a mínim dues taules.')); return; }
+        if (tables.length < 2) {
+          area.innerHTML = '';
+          const st = M.studiedTables();
+          area.append(h('div', { class: 'card center' },
+            h('p', { class: 'big-eq small' }, '📚'),
+            h('p', null, st.length === 0 ? 'Encara no has estudiat cap taula.' : `De moment només has estudiat la taula ${M.del(st[0])}.`),
+            h('p', { class: 'muted' }, 'Per barrejar-les, primer estudia’n almenys dues a «Les taules» (entra-hi i fes la pràctica). També pots triar les taules a mà aquí dalt.'),
+            h('a', { class: 'btn btn-primary', href: '#/inici' }, 'Anar a les taules')));
+          return;
+        }
         let round = 0, errors = 0, ok = 0;
         const ROUNDS = 2, PER = 8, self = this;
         function play() {

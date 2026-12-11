@@ -81,7 +81,7 @@ window.M = {};
     name: String(name).trim().slice(0, 20) || 'Jugador',
     avatar: avatar || M.pick(M.AVATARS),
     created: Date.now(),
-    facts: {}, stars: 0, stickers: [], days: {}, sessions: [], tools: {}, lastTables: [], newSticker: null
+    facts: {}, stars: 0, stickers: [], days: {}, sessions: [], tools: {}, lastTables: [], studied: {}, newSticker: null
   });
   M.me = () => M.state.profiles.find(p => p.id === M.state.active) || null;
 
@@ -192,6 +192,18 @@ window.M = {};
     p.sessions.push(Object.assign({ d: Date.now(), mode, ok, ko }, extra || {}));
     if (p.sessions.length > 150) p.sessions.splice(0, p.sessions.length - 150);
     M.save();
+  };
+  /* Taules estudiades a la secció "Les taules": en acabar-ne la pràctica o després d'una estona dins la taula */
+  M.markStudied = function (n) {
+    const p = M.me(); if (!p) return;
+    p.studied = p.studied || {};
+    if (!p.studied[n]) { p.studied[n] = Date.now(); M.save(); }
+  };
+  M.studiedTables = function (p = M.me()) {
+    if (!p) return [];
+    const st = Object.assign({}, p.studied || {});
+    (p.sessions || []).forEach(s => { if (s.mode === 'taula' && s.t != null && !st[s.t]) st[s.t] = s.d; }); // perfils antics
+    return Object.keys(st).map(Number).filter(n => n >= 0 && n <= 10).sort((a, b) => a - b);
   };
   M.markTool = id => { const p = M.me(); if (p && !p.tools[id]) { p.tools[id] = Date.now(); M.saveSoon(); } };
 

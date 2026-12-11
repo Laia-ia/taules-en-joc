@@ -18,6 +18,8 @@
     const TABS = [['entendre', '👀', 'Entén-la'], ['trucs', '🪄', 'Trucs'], ['taula', '📋', 'Taula'], ['practica', '✏️', 'Practica']];
     main.append(h('nav', { class: 'tabs', style: { '--c': A.color } }, TABS.map(([id, e, t]) =>
       h('a', { class: 'tab' + (id === tab ? ' on' : ''), href: `#/taula/${n}/${id}`, 'aria-current': id === tab ? 'page' : null }, h('span', null, e), t))));
+    const studyTimer = setTimeout(() => M.markStudied(n), 20000);
+    M.onLeave(() => clearTimeout(studyTimer));
     const body = h('div', { class: 'tab-body' });
     main.append(body);
     ({ entendre, trucs, taula, practica }[tab] || entendre)(body, n);

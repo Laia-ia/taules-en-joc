@@ -368,10 +368,10 @@ body[data-route="pares"] .bottom-nav { display: none; }
 .bad-txt { color: #c2410c; }
 
 .pg-scroll { overflow-x: auto; margin: 10px 0; }
-.pg { display: grid; grid-template-columns: repeat(12, minmax(26px, 1fr)); gap: 2px; min-width: 330px; }
+.pg { display: grid; grid-template-columns: repeat(11, minmax(26px, 1fr)); gap: 3px; min-width: 300px; }
 .pg-h { display: grid; place-items: center; font-weight: 900; font-size: .85rem; min-height: 28px; }
 .pg-h.corner { color: var(--muted); }
-.pg-c { min-height: 30px; border: 0; border-radius: 6px; background: #fff; font-weight: 800; font-size: .78rem; padding: 0; cursor: pointer; color: var(--ink); }
+.pg-c { min-height: 32px; border: 0; border-radius: 6px; background: #fff; font-weight: 800; font-size: .78rem; padding: 0; cursor: pointer; color: var(--ink); }
 .pg-c.diag { background: #f3f0ff; }
 .pg-c.in { background: #cfe7ff; }
 .pg-c.sel { background: var(--primary); color: #fff; }
@@ -508,3 +508,5 @@ body[data-route="pares"] .bottom-nav { display: none; }
 .pi { font-size: .95rem; line-height: 1; animation: pop .3s both; }
 .pd { width: 10px; height: 10px; border-radius: 50%; background: var(--warm); display: block; animation: pop .3s both; }
 .pskip { font-size: .85rem; font-weight: 900; background: var(--warm); color: #fff; border-radius: 99px; padding: 0 8px; animation: pop .3s both; }
+.ttile.studied { background: color-mix(in srgb, var(--c) 10%, #fff); }
+.ttile.studied::after { content: '✓'; position: absolute; top: 4px; left: 7px; font-size: .8rem; font-weight: 900; color: var(--c); }

@@ -247,10 +247,10 @@
       function build() {
         grid.innerHTML = '';
         grid.append(h('span', { class: 'pg-h corner' }, '×'));
-        for (let c = 0; c <= 10; c++) grid.append(h('span', { class: 'pg-h', style: { color: M.color(c) } }, String(c)));
-        for (let r = 0; r <= 10; r++) {
+        for (let c = 1; c <= 10; c++) grid.append(h('span', { class: 'pg-h', style: { color: M.color(c) } }, String(c)));
+        for (let r = 1; r <= 10; r++) {
           grid.append(h('span', { class: 'pg-h', style: { color: M.color(r) } }, String(r)));
-          for (let c = 0; c <= 10; c++) {
+          for (let c = 1; c <= 10; c++) {
             const el = h('button', { class: 'pg-c' + (r === c ? ' diag' : ''), type: 'button', 'aria-label': `${r} per ${c}`, onclick: () => pick(r, c) }, hide ? '' : String(r * c));
             cells[r + '-' + c] = el; grid.append(el);
           }
@@ -260,14 +260,14 @@
         selR = r; selC = c;
         Object.entries(cells).forEach(([k, el]) => {
           const [rr, cc] = k.split('-').map(Number);
-          el.classList.toggle('in', rr >= 1 && cc >= 1 && rr <= r && cc <= c);
+          el.classList.toggle('in', rr <= r && cc <= c);
           el.classList.toggle('sel', rr === r && cc === c);
           el.classList.toggle('mirror', r !== c && rr === c && cc === r);
           if (hide) el.textContent = (rr === r && cc === c) || (rr === c && cc === r) ? String(rr * cc) : '';
         });
         info.innerHTML = '';
         info.append(h('p', { class: 'big-eq small' }, `${r} × ${c} = ${r * c}`),
-          h('p', null, r && c ? `Un rectangle de ${r} ${M.plural(r, 'fila', 'files')} i ${c} ${M.plural(c, 'columna', 'columnes')} té ${r * c} caselles.` : 'Amb un 0, el rectangle no té caselles: 0.'),
+          h('p', null, `Un rectangle de ${r} ${M.plural(r, 'fila', 'files')} i ${c} ${M.plural(c, 'columna', 'columnes')} té ${r * c} caselles.`),
           r !== c ? h('p', { class: 'muted small' }, `🪞 La casella del mirall (contorn de punts) és ${c} × ${r}: dona el mateix! La diagonal fa de mirall.`) : h('p', { class: 'muted small' }, `És a la diagonal: ${r} × ${r} és un quadrat perfecte!`));
       }
       const tg = h('button', { class: 'btn btn-soft btn-sm', type: 'button', onclick: () => { hide = !hide; tg.textContent = hide ? '👁 Mostra els resultats' : '🙈 Amaga els resultats'; build(); if (selR != null) pick(selR, selC); } }, '🙈 Amaga els resultats');
