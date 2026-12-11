@@ -119,17 +119,17 @@
     const r = a * b;
     let title, text, split = null;
     switch (t) {
-      case 0: title = 'El zero'; text = `Si multipliques per 0, sempre dona 0.`; break;
-      case 1: title = "L'u"; text = `Per 1, el nombre no canvia: ${o}.`; break;
-      case 10: title = 'Afegeix un zero'; text = o ? `Per 10, enganxa un zero al darrere: ${o} → ${o}0.` : 'Per 0 sempre és 0.'; break;
-      case 2: title = 'El doble'; text = `És el doble de ${o}: ${o} + ${o} = ${r}.`; split = [1, 1]; break;
-      case 5: title = 'La meitat de 10'; text = `${o} × 10 = ${o * 10}. La meitat de ${o * 10} és ${r}.`; split = [5]; break;
-      case 9: title = '10 i en treus un'; text = `${o} × 10 = ${o * 10}. Treu-ne ${o}: ${o * 10} − ${o} = ${r}.`; split = [9]; break;
-      case 4: title = 'Doble del doble'; text = `${o} → doble ${o * 2} → doble ${r}.`; split = [2, 2]; break;
-      case 3: title = 'Doble i un més'; text = `El doble de ${o} és ${o * 2}, i un més: ${o * 2} + ${o} = ${r}.`; split = [2, 1]; break;
-      case 8: title = 'Doble, doble, doble'; text = `${o} → ${o * 2} → ${o * 4} → ${r}.`; split = [4, 4]; break;
-      case 6: title = '5 i un més'; text = `5 × ${o} = ${o * 5}, i un ${o} més: ${o * 5} + ${o} = ${r}.`; split = [5, 1]; break;
-      case 7: title = '5 i 2'; text = `5 × ${o} = ${o * 5} i 2 × ${o} = ${o * 2}. Junts: ${o * 5} + ${o * 2} = ${r}.`; split = [5, 2]; break;
+      case 0: title = 'El zero'; text = `Si un dels nombres és 0, no hi ha res per comptar.`; break;
+      case 1: title = "L'u"; text = 'Per 1 és fer un sol grup: el nombre no canvia.'; break;
+      case 10: title = 'Afegeix un zero'; text = `Per 10, escriu el ${o} i enganxa-hi un zero al darrere.`; split = [5, 5]; break;
+      case 2: title = 'El doble'; text = `Fes el doble de ${o}: ${o} + ${o}.`; split = [1, 1]; break;
+      case 5: title = 'La meitat de 10'; text = `Pensa quant fa ${o} × 10 i fes-ne la meitat.`; split = [5]; break;
+      case 9: title = '10 i en treus un'; text = `Pensa quant fa ${o} × 10 i treu-ne un grup de ${o}.`; split = [9]; break;
+      case 4: title = 'Doble del doble'; text = `Fes el doble de ${o} i, després, torna a fer el doble.`; split = [2, 2]; break;
+      case 3: title = 'Doble i un més'; text = `Fes el doble de ${o} i afegeix-hi un ${o} més.`; split = [2, 1]; break;
+      case 8: title = 'Doble, doble, doble'; text = `Fes el doble de ${o} tres vegades seguides.`; split = [4, 4]; break;
+      case 6: title = '5 i un més'; text = `Fes 5 × ${o} i afegeix-hi un ${o} més.`; split = [5, 1]; break;
+      case 7: title = '5 i 2'; text = `Parteix el 7 en 5 + 2: fes 5 × ${o}, després 2 × ${o}, i suma-ho.`; split = [5, 2]; break;
     }
     const extra = (a !== b && a > 1 && b > 1) ? `Recorda: ${a} × ${b} és el mateix que ${b} × ${a}.` : null;
     return { title, text, extra, t, o, split };
@@ -140,6 +140,7 @@
       h('div', { class: 'hint-title' }, '💡 ', hh.title),
       h('p', null, hh.text),
       hh.extra ? h('p', { class: 'muted small' }, hh.extra) : null,
-      (showArray && hh.t > 1 && hh.o > 0) ? M.vis.array(hh.t, hh.o, { split: hh.split, size: hh.o > 7 ? '11px' : '14px' }) : null);
+      (showArray && hh.t > 1 && hh.o > 0) ? M.vis.array(hh.t, hh.o, { split: hh.split, size: hh.o > 7 ? '11px' : '14px' }) : null,
+      (showArray && hh.t > 1 && hh.o > 0) ? h('p', { class: 'muted small center' }, `${hh.t} files de ${hh.o} punts. Pots comptar-los!`) : null);
   };
 })(window.M);
