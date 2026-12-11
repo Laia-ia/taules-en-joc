@@ -1,0 +1,97 @@
+TAULES EN JOC
+=============
+Web per entendre i repassar les taules de multiplicar (del 0 al 10), pensada per a
+infants de 3r de primària i per fer-la servir a casa, sobretot des del mòbil.
+
+
+COM FER-LA SERVIR EN LOCAL
+--------------------------
+1. Descomprimeix la carpeta.
+2. Obre index.html amb Chrome, Edge, Firefox o Safari.
+No cal instal·lar res ni tenir internet.
+
+
+QUÈ HI HA
+---------
+Per a cada taula (pestanyes):
+  - Entén-la: grups de coses, matriu que es pot girar (3 × 4 = 4 × 3) i recta
+    numèrica amb una granota que salta.
+  - Trucs: estratègies pròpies de cada taula, totes interactives (dobles, doble del
+    doble, meitat del 10, 5 + 2 per al 7, dits del 9, rellotge per al 5...). També
+    mostra quantes operacions "noves" queden gràcies a la propietat commutativa.
+  - Taula: targetes per pensar el resultat i girar-les, amb el truc de cada una.
+  - Practica: 10 preguntes amb teclat gran. Si s'equivoca, surt una pista visual i
+    l'operació es torna a preguntar al final.
+
+Caixa d'eines (maneres diferents de multiplicar):
+  - Mètode japonès de les línies (també amb nombres de dues xifres).
+  - Multiplicar amb els dits (del 6 al 10) i els dits del 9.
+  - Multiplicació egípcia (doblar i sumar).
+  - Trenca la matriu (propietat distributiva: 7 × 6 = 5 × 6 + 2 × 6).
+  - Taula de Pitàgores amb rectangles i el "mirall" de la diagonal.
+  - Taulell del 100 (patrons dels múltiples).
+  - Cercle de les xifres (cada taula dibuixa una estrella).
+
+Jocs (a cada joc es poden triar les taules):
+  - Repàs intel·ligent: tria les preguntes segons el que costa a cada infant.
+  - Memòria, Uneix les parelles, Fes grups (arrossegant o tocant),
+    Taula amb forats, Caça l'error i Problemes de la vida real.
+
+Estrelles i àlbum: cada activitat dona d'1 a 3 estrelles; cada 10 estrelles
+s'aconsegueix un adhesiu nou.
+
+
+ZONA DE PARES (icona 👪)
+------------------------
+- Es protegeix amb un PIN de 4 xifres que es crea el primer cop.
+- Si s'oblida el PIN, es pot crear un PIN nou si s'encerta una multiplicació de
+  dues xifres.
+- Mostra el temps de pràctica, el percentatge d'encerts, un mapa de les 66
+  operacions (dominada, en camí, costa), el domini de cada taula, les operacions
+  que costen més amb el truc proposat, i les darreres activitats.
+- Permet afegir, editar, reiniciar o eliminar perfils d'infants.
+
+
+COM ES GUARDA EL PROGRÉS
+------------------------
+Tot es guarda al navegador de l'aparell (localStorage). No s'envia res enlloc.
+Per passar-lo a un altre aparell:
+  1. Zona de pares > "Genera i copia el codi" (o descarrega'l en un fitxer).
+  2. A l'altre aparell: Zona de pares > enganxa el codi > "Importa el codi".
+Si l'infant ja existeix a l'altre aparell, els progressos es combinen (per a cada
+operació es queda amb la dada més recent). Va bé fer-ho de tant en tant com a
+còpia de seguretat.
+Atenció: si s'esborren les dades del navegador, es perd el progrés que no s'hagi
+copiat.
+
+
+PENJAR-LA A INTERNET (opcional)
+-------------------------------
+És una web estàtica: n'hi ha prou de pujar la carpeta tal com està.
+  - Netlify Drop (app.netlify.com/drop): arrossega la carpeta i et dona un enllaç.
+  - GitHub Pages: puja els fitxers a un repositori i activa Pages.
+  - Qualsevol allotjament web, o el servidor de l'institut.
+Un cop publicada amb https:
+  - Al mòbil, "Afegeix a la pantalla d'inici" la deixa com una aplicació.
+  - Funciona sense connexió després de la primera visita (fitxer sw.js).
+El progrés continua sent de cada aparell; el codi d'exportar serveix per moure'l.
+
+
+FITXERS
+-------
+index.html             Pàgina principal
+css/estils.css         Disseny (mòbil primer, també tauleta i ordinador)
+js/nucli.js            Dades, progrés, teclat, navegació
+js/visuals.js          Grups, matrius, recta numèrica, dits, pistes
+js/taula.js            Pantalla de cada taula i trucs
+js/eines.js            Caixa d'eines
+js/jocs.js             Pràctica, repàs intel·ligent i jocs
+js/pares.js            Zona de pares, exportar i importar
+js/app.js              Perfils, inici i àlbum
+sw.js, manifest...     Mode aplicació quan es publica a internet
+img/                   Icones
+
+Per personalitzar:
+  - Estrelles per adhesiu: ESTRELLES_PER_ADHESIU a js/nucli.js
+  - Enunciats dels problemes: llista PROB a js/jocs.js
+  - Trucs de cada taula: objecte TRUCS a js/taula.js
