@@ -47,10 +47,15 @@
     const p = M.me();
     // proposta del dia: la taula menys dominada entre les ja començades, o la següent sense començar
     const started = M.studiedTables(p);
-    const order = [2, 5, 10, 3, 4, 6, 9, 8, 7, 1, 0];
-    let sug = started.filter(n => M.tableMastery(n, p) < 0.85).sort((a, b) => M.tableMastery(a, p) - M.tableMastery(b, p))[0];
-    if (sug == null) sug = order.find(n => !started.includes(n));
-    if (sug == null) sug = 7;
+    // per repassar: la taula estudiada que menys domina; nova: la primera no estudiada per ordre numèric
+    const review = started.filter(n => M.tableMastery(n, p) < 0.85).sort((a, b) => M.tableMastery(a, p) - M.tableMastery(b, p))[0];
+    const fresh = M.TAULES.find(n => !started.includes(n));
+    const sugCard = (n, label, tab) => h('a', { class: 'suggest', href: `#/taula/${n}/${tab}`, style: { '--c': M.color(n) } },
+      h('span', { class: 'sg-n' }, String(n)), h('span', null, h('small', null, label), h('b', null, `La taula ${M.del(n)}`)), h('span', { class: 'sg-e' }, M.AMICS[n].e));
+    const suggestions = [];
+    if (fresh != null) suggestions.push(sugCard(fresh, started.length ? 'Taula nova per descobrir' : 'Comença per', 'entendre'));
+    if (review != null) suggestions.push(sugCard(review, 'Per repassar', 'practica'));
+    if (!suggestions.length) suggestions.push(h('div', { class: 'suggest done-all' }, h('span', { class: 'sg-n' }, '🏆'), h('span', null, h('small', null, 'Les has estudiat totes!'), h('b', null, 'Fes el repàs i els jocs'))));
     const toNext = M.ESTRELLES_PER_ADHESIU - (p.stars % M.ESTRELLES_PER_ADHESIU);
 
     main.append(
@@ -61,8 +66,8 @@
         h('span', { class: 'cta-emoji' }, '🧠'),
         h('span', null, h('b', null, 'Repàs intel·ligent'), h('small', null, started.length ? `De les taules que has estudiat: ${started.join(', ')}` : 'Primer estudia alguna taula')),
         h('span', { class: 'cta-go' }, '▶')),
-      h('a', { class: 'suggest', href: `#/taula/${sug}/${started.includes(sug) ? 'practica' : 'entendre'}`, style: { '--c': M.color(sug) } },
-        h('span', { class: 'sg-n' }, String(sug)), h('span', null, h('small', null, 'Avui et proposo'), h('b', null, `La taula ${M.del(sug)}`)), h('span', { class: 'sg-e' }, M.AMICS[sug].e)),
+      h('h2', { class: 'sec small-sec' }, 'Avui et proposo'),
+      h('div', { class: 'suggests' }, suggestions),
       h('h2', { class: 'sec' }, 'Les taules'),
       h('div', { class: 'tables' }, M.TAULES.map(n => {
         const st = M.tableStars(n, p);

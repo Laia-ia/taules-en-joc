@@ -50,6 +50,8 @@ Jocs (a cada joc es poden triar les taules):
 Taules estudiades: una taula compta com a estudiada quan l'infant n'acaba la
 pràctica o hi passa una estona (20 segons) a la seva pantalla. A l'inici surten
 amb una ✓. El repàs intel·ligent i els forats barrejats es basen en aquestes.
+A l'inici, "Avui et proposo" mostra la taula nova (la primera no estudiada per
+ordre numèric) i la taula estudiada que menys domina, per repassar-la.
 
 Estrelles i àlbum: cada activitat dona d'1 a 3 estrelles; cada 10 estrelles
 s'aconsegueix un adhesiu nou.

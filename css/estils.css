@@ -510,3 +510,8 @@ body[data-route="pares"] .bottom-nav { display: none; }
 .pskip { font-size: .85rem; font-weight: 900; background: var(--warm); color: #fff; border-radius: 99px; padding: 0 8px; animation: pop .3s both; }
 .ttile.studied { background: color-mix(in srgb, var(--c) 10%, #fff); }
 .ttile.studied::after { content: '✓'; position: absolute; top: 4px; left: 7px; font-size: .8rem; font-weight: 900; color: var(--c); }
+.small-sec { font-size: 1rem; margin: 8px 0 8px; color: var(--muted); }
+.suggests { display: grid; gap: 8px; }
+@media (min-width: 560px) { .suggests { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
+.suggests .suggest { margin: 0; }
+.suggest.done-all { --c: #e2ab00; }
