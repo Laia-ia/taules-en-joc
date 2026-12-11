@@ -320,7 +320,7 @@ window.M = {};
       }, String(n))));
       wrap.append(M.h('button', { class: 'chip chip-all', type: 'button', onclick: () => {
         const all = M.TAULES.filter(n => !exclude.includes(n));
-        sel = sel.size === all.length ? new Set([all[all.length > 3 ? 2 : 0]]) : new Set(all);
+        sel = sel.size === all.length ? new Set(all.slice(all.length > 3 ? 2 : 0).slice(0, min)) : new Set(all);
         paint(); onChange([...sel].sort((a, b) => a - b));
       } }, sel.size === M.TAULES.filter(n => !exclude.includes(n)).length ? 'Cap' : 'Totes'));
     }

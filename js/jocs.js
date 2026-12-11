@@ -106,7 +106,8 @@
     { id: 'memoria', e: '🃏', t: 'Memòria', d: 'Troba les parelles amagades.', c: '#ec5f9e' },
     { id: 'uneix', e: '🔗', t: 'Uneix les parelles', d: "Toca l'operació i després el resultat.", c: '#3d9be9' },
     { id: 'grups', e: '🧺', t: 'Fes grups', d: 'Arrossega les coses a les cistelles.', c: '#2fb67c' },
-    { id: 'forats', e: '🕳️', t: 'Taula amb forats', d: 'Omple els resultats que falten.', c: '#f08a24' },
+    { id: 'forats', e: '🕳️', t: 'Taula amb forats', d: 'Omple el que falta a la taula.', c: '#f08a24' },
+    { id: 'barreja', e: '🔀', t: 'Forats barrejats', d: 'Operacions de diverses taules alhora.', c: '#16a5a0' },
     { id: 'errors', e: '🕵️', t: "Caça l'error", d: 'Troba els resultats equivocats.', c: '#e64a4a' },
     { id: 'problemes', e: '🐙', t: 'Problemes de la vida', d: 'Potes, rodes, ous i molt més.', c: '#7b68ee' }
   ];
@@ -117,11 +118,12 @@
     const onStart = (area, t) => opts.onStart(area, t);
     const g = M.JOCS.find(j => j.id === id);
     main.append(M.pageHead(g.t, { back: 'jocs', sub: g.d, emoji: g.e, color: g.c }));
-    let tables = M.defaultTables(exclude);
+    const min = opts.min || 1;
+    let tables = opts.defaults ? opts.defaults() : M.defaultTables(exclude);
     const area = h('div', { class: 'game-area' });
     const picker = h('details', { class: 'picker card' },
       h('summary', null, 'Taules: ', h('b', { class: 'picker-sum' }, tables.join(', '))),
-      M.tablePicker(tables, t => { tables = t; M.rememberTables(t); picker.querySelector('.picker-sum').textContent = t.join(', '); onStart(area, tables); }, { exclude }));
+      M.tablePicker(tables, t => { tables = t; M.rememberTables(t); picker.querySelector('.picker-sum').textContent = t.join(', '); onStart(area, tables); }, { exclude, min }));
     main.append(picker, area);
     onStart(area, tables);
   }
@@ -138,24 +140,34 @@
   };
 
   /* ---------- Memòria ---------- */
+  const MEMO_NIVELLS = [[3, 'Fàcil', 6], [4, 'Mitjà', 8], [6, 'Normal', 12], [8, 'Difícil', 16]];
   M.games.memoria = function (main) {
     gameShell(main, 'memoria', {
       exclude: [0], onStart(area, tables) {
         area.innerHTML = '';
+        const p = M.me();
+        const nPairs = MEMO_NIVELLS.some(l => l[0] === p.memoPairs) ? p.memoPairs : 6;
+        const seg = h('div', { class: 'seg' }, MEMO_NIVELLS.map(([np, name, cards]) => h('button', {
+          class: 'seg-btn' + (np === nPairs ? ' on' : ''), type: 'button',
+          onclick: () => { p.memoPairs = np; M.saveSoon(); this.onStart(area, tables); }
+        }, h('span', null, name), h('small', { class: 'seg-sub' }, cards + ' cartes'))));
         const pairs = [], used = new Set();
         let guard = 0;
-        while (pairs.length < 6 && guard++ < 400) {
+        while (pairs.length < nPairs && guard++ < 400) {
           const a = M.pick(tables), b = M.rand(guard > 200 ? 1 : 2, 10);
           if (used.has(a * b)) continue;
           used.add(a * b); pairs.push([a, b]);
         }
-        const cards = M.shuffle(pairs.flatMap((p, i) => [{ id: i, txt: `${p[0]} × ${p[1]}`, op: true }, { id: i, txt: String(p[0] * p[1]), op: false }]));
+        const cards = M.shuffle(pairs.flatMap((pr, i) => [{ id: i, txt: `${pr[0]} × ${pr[1]}`, op: true, pr }, { id: i, txt: String(pr[0] * pr[1]), op: false, pr }]));
         let open = [], moves = 0, found = 0, lock = false;
-        const info = h('p', { class: 'center muted' }, 'Gira dues cartes. Si són parella, es queden!');
-        const board = h('div', { class: 'memo', style: { '--n': cards.length > 8 ? 4 : 3 } });
+        const info = h('p', { class: 'center muted small' }, 'Gira dues cartes. Si són parella, es queden! Les cartes de resultat tenen punts per ajudar-te.');
+        const cols = cards.length === 6 ? 3 : cards.length === 12 ? 3 : 4;
+        const board = h('div', { class: 'memo', style: { '--n': cols } });
         cards.forEach(c => {
-          const el = h('button', { class: 'mcard', type: 'button', 'aria-label': 'Carta tapada' },
-            h('span', { class: 'mback' }, '?'), h('span', { class: 'mface' + (c.op ? ' op' : '') }, c.txt));
+          const face = c.op ? h('span', { class: 'mface op' }, c.txt)
+            : h('span', { class: 'mface res' }, h('b', null, c.txt),
+              M.vis.array(c.pr[0], c.pr[1], { label: false, size: cols === 3 ? (Math.max(c.pr[0], c.pr[1]) > 6 ? '6px' : '8px') : (Math.max(c.pr[0], c.pr[1]) > 6 ? '4.5px' : '6px'), colors: ['#ec5f9e'] }));
+          const el = h('button', { class: 'mcard', type: 'button', 'aria-label': 'Carta tapada' }, h('span', { class: 'mback' }, '?'), face);
           el.onclick = () => {
             if (lock || el.classList.contains('open') || el.classList.contains('done')) return;
             el.classList.add('open'); el.setAttribute('aria-label', c.txt);
@@ -168,17 +180,18 @@
                 open = []; found++;
                 if (found === pairs.length) setTimeout(() => {
                   M.logSession('memoria', pairs.length, moves - pairs.length);
-                  M.finish(area, { stars: moves <= 9 ? 3 : moves <= 14 ? 2 : 1, lines: [`Ho has fet en ${moves} jugades.`], again: () => this.onStart(area, tables) });
+                  const n = pairs.length;
+                  M.finish(area, { stars: moves <= n * 1.5 ? 3 : moves <= n * 2.4 ? 2 : 1, lines: [`Ho has fet en ${moves} jugades.`], again: () => this.onStart(area, tables) });
                 }, 600);
               } else {
                 lock = true;
-                setTimeout(() => { [x, y].forEach(o => { o.el.classList.remove('open'); o.el.setAttribute('aria-label', 'Carta tapada'); }); open = []; lock = false; }, 1000);
+                setTimeout(() => { [x, y].forEach(o => { o.el.classList.remove('open'); o.el.setAttribute('aria-label', 'Carta tapada'); }); open = []; lock = false; }, 1100);
               }
             }
           };
           board.append(el);
         });
-        area.append(info, board);
+        area.append(seg, info, board);
       }
     });
   };
@@ -329,19 +342,40 @@
           function allPlaced() {
             pool.remove();
             area.append(task);
-            bs.forEach((b, i) => b.append(h('span', { class: 'skip' }, String((i + 1) * n))));
+            bs.forEach(b => b.classList.add('done-group'));
             task.innerHTML = '';
+            const bar = h('div', { class: 'wait-bar', 'aria-hidden': 'true' }, h('i'));
+            task.append(h('p', { class: 'feedback good' }, `Molt bé! Has fet ${k} grups de ${n}.`), h('p', { class: 'muted' }, 'Mira-te’ls bé…'), bar);
+            requestAnimationFrame(() => requestAnimationFrame(() => { bar.firstChild.style.width = '100%'; }));
+            const tm = setTimeout(ask, 4000);
+            M.onLeave(() => clearTimeout(tm));
+          }
+          function showSkips() {
+            bs.forEach((b, i) => { if (!b.querySelector('.skip')) b.append(h('span', { class: 'skip pop' }, String((i + 1) * n))); });
+          }
+          function ask() {
+            if (!task.isConnected) return;
+            task.innerHTML = '';
+            let tries = 0;
             const kp = M.keypad(v => {
               if (v === total) {
+                kp.disabled = true;
                 M.record(k, n, true, true);
+                showSkips();
                 task.innerHTML = '';
                 task.append(h('div', { class: 'big-eq pop' }, `${k} grups de ${n} → ${k} × ${n} = ${total}`));
                 round++;
-                setTimeout(() => {
+                const tm = setTimeout(() => {
+                  if (!task.isConnected) return;
                   if (round < ROUNDS) play();
                   else { M.logSession('grups', ROUNDS, errors); M.finish(area, { stars: errors === 0 ? 3 : errors <= 2 ? 2 : 1, again: () => self.onStart(area, tables) }); }
-                }, 1800);
-              } else { errors++; M.shake(task); M.toast('Compta de ' + n + ' en ' + n + ': mira els números de sota les cistelles!'); kp.clear(); }
+                }, 2600);
+                M.onLeave(() => clearTimeout(tm));
+              } else {
+                errors++; tries++; M.shake(task); kp.clear();
+                showSkips();
+                M.toast(`Compta de ${n} en ${n}: mira els números de sota les cistelles!`);
+              }
             });
             task.append(h('p', null, `Has fet ${k} grups de ${n}. Quantes ${item} hi ha en total?`), h('div', { class: 'q small' }, kp.display), kp.el);
           }
@@ -350,6 +384,59 @@
       }
     });
   };
+
+  /* ---------- Tauler de forats (compartit) ----------
+     items: [{ x, y, hole }] amb hole = 'r' (resultat), 'x' o 'y' (un dels factors) o null (ja omplert) */
+  function holesBoard(area, { items, title, rowHint, onDone }) {
+    let current = null, errors = 0, ok = 0;
+    const grid = h('div', { class: 'tgrid' });
+    const hintSlot = h('div', { class: 'hint-slot' });
+    const kp = M.keypad(check);
+    items.forEach((it, idx) => {
+      const mk = (v, hole, res) => h('span', { class: (hole ? 'tval slot' : res ? 'tval' : 'tfix') }, hole ? '?' : String(v));
+      const xs = mk(it.x, it.hole === 'x'), ys = mk(it.y, it.hole === 'y'), rs = mk(it.x * it.y, it.hole === 'r', true);
+      it.slot = it.hole === 'x' ? xs : it.hole === 'y' ? ys : rs;
+      it.done = !it.hole;
+      it.r = h('button', { class: 'trow' + (it.hole ? ' hole' : ''), type: 'button', disabled: !it.hole, onclick: () => select(idx) },
+        h('span', { class: 'tleft' }, xs, ' × ', ys, ' ='), rs);
+      grid.append(it.r);
+    });
+    area.append(h('p', { class: 'center muted' }, title), grid, hintSlot, h('div', { class: 'kp-dock' }, kp.el));
+    const expected = it => it.hole === 'x' ? it.x : it.hole === 'y' ? it.y : it.x * it.y;
+    function select(idx, scroll = true) {
+      if (current != null && !items[current].done) kp.display.replaceWith(items[current].slot);
+      current = idx; kp.clear(); hintSlot.innerHTML = '';
+      items.forEach(it => it.r.classList.remove('sel'));
+      const it = items[idx];
+      it.r.classList.add('sel');
+      it.slot.replaceWith(kp.display);
+      if (scroll) it.r.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    function next() { const i = items.findIndex(it => !it.done); return i; }
+    function check(v) {
+      if (current == null) return;
+      const it = items[current];
+      if (v === expected(it)) {
+        M.record(it.x, it.y, true, false); ok++;
+        const span = h('span', { class: 'tval' }, String(v));
+        kp.display.replaceWith(span); it.slot = span; it.done = true;
+        it.r.classList.remove('sel', 'hole'); it.r.classList.add('good'); it.r.disabled = true; M.bounce(it.r);
+        hintSlot.innerHTML = '';
+        const nx = next();
+        if (nx < 0) { current = null; setTimeout(() => onDone(ok, errors), 800); }
+        else select(nx);
+      } else {
+        errors++; M.record(it.x, it.y, false); M.shake(it.r); kp.clear();
+        hintSlot.innerHTML = '';
+        const p = it.x * it.y;
+        if (it.hole === 'y') hintSlot.append(h('div', { class: 'hint' }, h('div', { class: 'hint-title' }, '💡 Quantes vegades?'), h('p', null, `Compta de ${it.x} en ${it.x} fins a arribar a ${p}. Quants salts has fet?`)));
+        else if (it.hole === 'x') hintSlot.append(h('div', { class: 'hint' }, h('div', { class: 'hint-title' }, '💡 Quantes vegades?'), h('p', null, `Compta de ${it.y} en ${it.y} fins a arribar a ${p}. Quants salts has fet?`)));
+        else { if (rowHint) hintSlot.append(h('p', { class: 'muted small center' }, rowHint(it))); hintSlot.append(M.hintCard(it.x, it.y)); }
+      }
+    }
+    const first = next();
+    if (first >= 0) select(first, false);
+  }
 
   /* ---------- Taula amb forats ---------- */
   M.games.forats = function (main) {
@@ -361,50 +448,65 @@
         function play() {
           area.innerHTML = '';
           const n = order[round % order.length];
-          const holes = new Set(M.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 5));
-          let current = null;
-          const rows = {};
-          const grid = h('div', { class: 'tgrid' });
-          M.TAULES.forEach(i => {
-            const val = h('span', { class: 'tval' }, holes.has(i) ? '?' : String(n * i));
-            const r = h('button', { class: 'trow' + (holes.has(i) ? ' hole' : ''), type: 'button', disabled: !holes.has(i), onclick: () => select(i) }, h('span', null, `${n} × ${i} =`), val);
-            rows[i] = { r, val }; grid.append(r);
+          const holes = M.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 5);
+          // de tant en tant (una ronda de cada dues, més o menys), un forat va al multiplicador
+          const factorHole = n !== 0 && Math.random() < 0.5 ? holes[0] : null;
+          const items = M.TAULES.map(i => ({ x: n, y: i, hole: i === factorHole ? 'y' : holes.includes(i) ? 'r' : null }));
+          holesBoard(area, {
+            items, title: `La taula ${M.del(n)} · ronda ${round + 1} de ${ROUNDS}`,
+            rowHint: () => `Pista: el de dalt més ${n}, o el de sota menys ${n}.`,
+            onDone(o, e) {
+              ok += o; errors += e; round++;
+              if (round < ROUNDS) play();
+              else { M.logSession('forats', ok, errors); M.finish(area, { stars: errors === 0 ? 3 : errors <= 3 ? 2 : 1, again: () => self.onStart(area, tables) }); }
+            }
           });
-          const hintSlot = h('div', { class: 'hint-slot' });
-          const kp = M.keypad(check);
-          area.append(h('p', { class: 'center muted' }, `La taula ${M.del(n)} · ronda ${round + 1} de ${ROUNDS}`), grid, hintSlot, h('div', { class: 'kp-dock' }, kp.el));
-          function select(i) {
-            if (current != null && holes.has(current) && rows[current].val === kp.display) {
-              const s = h('span', { class: 'tval' }, '?'); kp.display.replaceWith(s); rows[current].val = s;
+        }
+        play();
+      }
+    });
+  };
+
+  /* ---------- Forats barrejats: operacions de diverses taules alhora ---------- */
+  M.games.barreja = function (main) {
+    gameShell(main, 'barreja', {
+      min: 2,
+      defaults() {
+        const p = M.me();
+        const seen = M.TAULES.filter(n => n >= 2 && M.tableSeen(n, p));
+        if (seen.length >= 2) return seen;
+        const last = M.defaultTables().filter(n => n >= 2);
+        return last.length >= 2 ? last : [2, 3, 4, 5];
+      },
+      onStart(area, tables) {
+        if (tables.length < 2) { area.innerHTML = ''; area.append(h('p', { class: 'card center' }, 'Tria com a mínim dues taules.')); return; }
+        let round = 0, errors = 0, ok = 0;
+        const ROUNDS = 2, PER = 8, self = this;
+        function play() {
+          area.innerHTML = '';
+          // repartiment equilibrat entre les taules triades: mai totes de la mateixa
+          let order = [];
+          while (order.length < PER) order = order.concat(M.shuffle(tables));
+          order = order.slice(0, PER);
+          const used = new Set(), items = [];
+          order.forEach(t => {
+            let b, guard = 0;
+            do { b = M.rand(2, 10); } while (used.has(M.key(t, b)) && guard++ < 30);
+            used.add(M.key(t, b));
+            const swap = Math.random() < 0.5;
+            const x = swap ? b : t, y = swap ? t : b;
+            let hole = 'r';
+            if (Math.random() < 0.25 && x !== 0 && y !== 0) hole = Math.random() < 0.5 ? 'x' : 'y';
+            items.push({ x, y, hole });
+          });
+          holesBoard(area, {
+            items, title: `Taules ${tables.join(', ')} · ronda ${round + 1} de ${ROUNDS}`,
+            onDone(o, e) {
+              ok += o; errors += e; round++;
+              if (round < ROUNDS) play();
+              else { M.logSession('barreja', ok, errors); M.finish(area, { stars: errors === 0 ? 3 : errors <= 3 ? 2 : 1, lines: [`${ok} operacions de ${tables.length} taules diferents.`], again: () => self.onStart(area, tables) }); }
             }
-            current = i; kp.clear(); hintSlot.innerHTML = '';
-            Object.values(rows).forEach(x => x.r.classList.remove('sel'));
-            rows[i].r.classList.add('sel');
-            rows[i].val.replaceWith(kp.display); rows[i].val = kp.display;
-            if (rows[i].r.isConnected && round + i > 0) rows[i].r.scrollIntoView({ block: 'center', behavior: 'smooth' });
-          }
-          function check(v) {
-            if (current == null) return;
-            const i = current, R = rows[i];
-            if (v === n * i) {
-              M.record(n, i, true, false); ok++;
-              const span = h('span', { class: 'tval' }, String(v));
-              R.val.replaceWith(span); R.val = span;
-              R.r.classList.remove('sel', 'hole'); R.r.classList.add('good'); R.r.disabled = true; M.bounce(R.r);
-              holes.delete(i); hintSlot.innerHTML = '';
-              if (!holes.size) {
-                round++;
-                setTimeout(() => {
-                  if (round < ROUNDS) play();
-                  else { M.logSession('forats', ok, errors); M.finish(area, { stars: errors === 0 ? 3 : errors <= 3 ? 2 : 1, again: () => self.onStart(area, tables) }); }
-                }, 800);
-              } else select([...holes].sort((a, b) => a - b)[0]);
-            } else {
-              errors++; M.record(n, i, false); M.shake(R.r); kp.clear();
-              hintSlot.innerHTML = ''; hintSlot.append(h('p', { class: 'muted small center' }, `Pista: el de dalt més ${n}, o el de sota menys ${n}.`), M.hintCard(n, i, { showArray: false }));
-            }
-          }
-          select([...holes].sort((a, b) => a - b)[0]);
+          });
         }
         play();
       }
@@ -468,30 +570,34 @@
     });
   };
 
-  /* ---------- Problemes de la vida real ---------- */
+  /* ---------- Problemes de la vida real ----------
+     c: el dibuix d'un grup (se'n dibuixen tants com diu l'enunciat)
+     i: el dibuix de cada cosa que es compta (si no n'hi ha, es fan servir punts) */
   const PROB = [
-    { n: 1, e: '🦄', q: k => `Al bosc màgic hi ha ${k} unicorns. Cada unicorn té 1 banya. Quantes banyes hi ha?` },
-    { n: 2, e: '🚲', q: k => `Hi ha ${k} bicicletes aparcades a l'escola. Cada bicicleta té 2 rodes. Quantes rodes hi ha?` },
-    { n: 2, e: '🧦', q: k => `A l'estenedor hi ha ${k} parells de mitjons. Quants mitjons hi ha?` },
-    { n: 3, e: '☘️', q: k => `Has trobat ${k} trèvols. Cada trèvol té 3 fulles. Quantes fulles hi ha?` },
-    { n: 3, e: '🍦', q: k => `Compres ${k} gelats de 3 boles. Quantes boles de gelat hi ha?` },
-    { n: 4, e: '🐱', q: k => `Al jardí hi ha ${k} gats. Cada gat té 4 potes. Quantes potes hi ha?` },
-    { n: 4, e: '🚗', q: k => `Al pàrquing hi ha ${k} cotxes. Cada cotxe té 4 rodes. Quantes rodes hi ha?` },
-    { n: 4, e: '🪑', q: k => `A la classe hi ha ${k} taules i a cada taula seuen 4 nens. Quants nens hi ha?` },
-    { n: 5, e: '✋', q: k => `${k} amics aixequen una mà cadascun. Quants dits hi ha enlaire?` },
-    { n: 5, e: '🖍️', q: k => `Tens ${k} capses de 5 ceres. Quantes ceres tens?` },
-    { n: 6, e: '🥚', q: k => `Tens ${k} capses d'ous. A cada capsa hi ha 6 ous. Quants ous tens?` },
-    { n: 6, e: '🐞', q: k => `Sobre una fulla hi ha ${k} marietes. Cada marieta té 6 potes. Quantes potes hi ha?` },
-    { n: 6, e: '🧃', q: k => `Compres ${k} paquets de 6 sucs. Quants sucs tens?` },
-    { n: 7, e: '📅', q: k => `Les vacances duren ${k} setmanes. Cada setmana té 7 dies. Quants dies de vacances són?` },
-    { n: 7, e: '🌈', q: k => `Veus ${k} arcs de Sant Martí. Cadascun té 7 colors. Quants colors hi ha en total?` },
-    { n: 8, e: '🐙', q: k => `A l'aquari hi ha ${k} pops. Cada pop té 8 braços. Quants braços hi ha?` },
-    { n: 8, e: '🕷️', q: k => `A la teranyina hi ha ${k} aranyes. Cada aranya té 8 potes. Quantes potes hi ha?` },
-    { n: 9, e: '#️⃣', q: k => `Dibuixes ${k} taulers de tres en ratlla. Cada tauler té 9 caselles. Quantes caselles hi ha?` },
-    { n: 9, e: '🃏', q: k => `Tens ${k} sobres de cromos. A cada sobre hi ha 9 cromos. Quants cromos tens?` },
-    { n: 10, e: '🙌', q: k => `${k} nens piquen de mans. Cada nen té 10 dits. Quants dits hi ha?` },
-    { n: 10, e: '💶', q: k => `Tens ${k} bitllets de 10 €. Quants euros tens?` }
+    { n: 1, c: '🦄', q: k => `Al bosc màgic hi ha ${k} unicorns. Cada unicorn té 1 banya. Quantes banyes hi ha?` },
+    { n: 2, c: '🚲', q: k => `Hi ha ${k} bicicletes aparcades a l'escola. Cada bicicleta té 2 rodes. Quantes rodes hi ha?` },
+    { n: 2, c: '🐧', q: k => `Al zoo hi ha ${k} pingüins. Cada pingüí té 2 potes. Quantes potes hi ha?` },
+    { n: 3, c: '☘️', i: '🌿', q: k => `Has trobat ${k} trèvols. Cada trèvol té 3 fulles. Quantes fulles hi ha?` },
+    { n: 3, c: '🔺', q: k => `Dibuixes ${k} triangles. Cada triangle té 3 costats. Quants costats has dibuixat?` },
+    { n: 4, c: '🐈', i: '🐾', q: k => `Al jardí hi ha ${k} gats. Cada gat té 4 potes. Quantes potes hi ha?` },
+    { n: 4, c: '🚗', q: k => `Al pàrquing hi ha ${k} cotxes. Cada cotxe té 4 rodes. Quantes rodes hi ha?` },
+    { n: 4, c: '🪑', q: k => `A la classe hi ha ${k} cadires. Cada cadira té 4 potes. Quantes potes hi ha?` },
+    { n: 5, c: '✋', q: k => `${k} amics aixequen una mà cadascun. Cada mà té 5 dits. Quants dits hi ha enlaire?` },
+    { n: 5, c: '📦', i: '🖍️', q: k => `Tens ${k} capses. A cada capsa hi ha 5 ceres. Quantes ceres tens?` },
+    { n: 5, c: '⭐', q: k => `Dibuixes ${k} estrelles. Cada estrella té 5 puntes. Quantes puntes has dibuixat?` },
+    { n: 6, c: '📦', i: '🥚', q: k => `Tens ${k} capses d'ous. A cada capsa hi ha 6 ous. Quants ous tens?` },
+    { n: 6, c: '🐞', q: k => `Sobre una fulla hi ha ${k} marietes. Cada marieta té 6 potes. Quantes potes hi ha?` },
+    { n: 6, c: '📦', i: '🧃', q: k => `Compres ${k} paquets de sucs. A cada paquet hi ha 6 sucs. Quants sucs tens?` },
+    { n: 7, c: '📅', q: k => `Les vacances duren ${k} setmanes. Cada setmana té 7 dies. Quants dies de vacances són?` },
+    { n: 7, c: '🌈', q: k => `Veus ${k} arcs de Sant Martí. Cadascun té 7 colors. Quants colors hi ha en total?` },
+    { n: 8, c: '🐙', q: k => `A l'aquari hi ha ${k} pops. Cada pop té 8 braços. Quants braços hi ha?` },
+    { n: 8, c: '🕷️', q: k => `A la teranyina hi ha ${k} aranyes. Cada aranya té 8 potes. Quantes potes hi ha?` },
+    { n: 9, c: '#️⃣', i: '⬜', q: k => `Dibuixes ${k} taulers de tres en ratlla. Cada tauler té 9 caselles. Quantes caselles hi ha?` },
+    { n: 9, c: '✉️', i: '🃏', q: k => `Tens ${k} sobres de cromos. A cada sobre hi ha 9 cromos. Quants cromos tens?` },
+    { n: 10, c: '🧒', q: k => `${k} nens aixequen les dues mans. Cada nen té 10 dits. Quants dits hi ha enlaire?` },
+    { n: 10, c: '💶', q: k => `Tens ${k} bitllets de 10 €. Quants euros tens?` }
   ];
+  M.PROB = PROB;
   M.games.problemes = function (main) {
     gameShell(main, 'problemes', {
       exclude: [0], onStart(area, tables) {
@@ -506,11 +612,16 @@
           const P = bag[i];
           const k = M.rand(2, P.n >= 8 ? 6 : 9);
           let tries = 0, helped = false;
-          const pic = h('div', { class: 'prob-pic', 'aria-hidden': 'true' }, Array.from({ length: k }, () => h('span', null, P.e)));
+          // un dibuix per cada grup de l'enunciat (k), i a dins, quan es demana ajuda, les n coses que es compten
+          const groups = Array.from({ length: k }, () => h('div', { class: 'pgroup' }, h('span', { class: 'pc' }, P.c), h('div', { class: 'pitems' })));
+          const pic = h('div', { class: 'prob-pic', role: 'img', 'aria-label': `${k} grups` }, groups);
           const help = h('button', { class: 'btn btn-soft btn-sm', type: 'button', onclick: () => {
             helped = true; help.disabled = true;
-            pic.classList.add('counted');
-            M.$$('span', pic).forEach((s, j) => s.append(h('small', null, String((j + 1) * P.n))));
+            groups.forEach((g, j) => {
+              const box = g.querySelector('.pitems');
+              for (let x = 0; x < P.n; x++) box.append(P.i ? h('span', { class: 'pi' }, P.i) : h('i', { class: 'pd' }));
+              g.append(h('small', { class: 'pskip' }, String((j + 1) * P.n)));
+            });
           } }, '🔍 Ajuda’m a comptar');
           const fb = h('div', { class: 'feedback', 'aria-live': 'polite' });
           const hintSlot = h('div', { class: 'hint-slot' });
@@ -518,7 +629,7 @@
             if (v === k * P.n) {
               if (!tries) { M.record(k, P.n, true, helped); if (!helped) first++; }
               fb.className = 'feedback good'; fb.textContent = `${M.pick(PRAISE)} ${k} × ${P.n} = ${k * P.n}`;
-              kp.disabled = true; i++; setTimeout(play, 1500);
+              kp.disabled = true; i++; setTimeout(play, 1600);
             } else {
               tries++; M.shake(card);
               if (tries === 1) { M.record(k, P.n, false); fb.className = 'feedback bad'; fb.textContent = `Pensa-hi: són ${k} grups de ${P.n}. Quina multiplicació és?`; hintSlot.append(M.hintCard(k, P.n)); kp.clear(); }

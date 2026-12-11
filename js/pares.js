@@ -3,7 +3,7 @@
 (function (M) {
   const { h } = M;
   let unlocked = false;
-  const MODES = { repas: 'Repàs intel·ligent', taula: 'Pràctica', memoria: 'Memòria', uneix: 'Uneix les parelles', grups: 'Fes grups', forats: 'Taula amb forats', errors: "Caça l'error", problemes: 'Problemes' };
+  const MODES = { repas: 'Repàs intel·ligent', taula: 'Pràctica', memoria: 'Memòria', uneix: 'Uneix les parelles', grups: 'Fes grups', forats: 'Taula amb forats', barreja: 'Forats barrejats', errors: "Caça l'error", problemes: 'Problemes' };
 
   /* ---------- Codi d'exportació (comprimit si el navegador ho permet) ---------- */
   const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };

@@ -34,8 +34,17 @@ Caixa d'eines (maneres diferents de multiplicar):
 
 Jocs (a cada joc es poden triar les taules):
   - Repàs intel·ligent: tria les preguntes segons el que costa a cada infant.
-  - Memòria, Uneix les parelles, Fes grups (arrossegant o tocant),
-    Taula amb forats, Caça l'error i Problemes de la vida real.
+  - Memòria: 4 nivells (6, 8, 12 o 16 cartes). Les cartes de resultat porten
+    una matriu de punts com a ajuda.
+  - Uneix les parelles.
+  - Fes grups (arrossegant o tocant): quan ja està agrupat, es deixa 4 segons
+    per mirar-ho abans de preguntar el total.
+  - Taula amb forats: de tant en tant el forat és al multiplicador (5 × ? = 40).
+  - Forats barrejats: operacions de diverses taules alhora (mínim dues taules).
+    Per defecte agafa les taules que l'infant ja ha treballat.
+  - Caça l'error.
+  - Problemes de la vida real: el dibuix mostra tants grups com diu l'enunciat
+    (3 capses → 3 capses), i "Ajuda'm a comptar" hi afegeix les coses de dins.
 
 Estrelles i àlbum: cada activitat dona d'1 a 3 estrelles; cada 10 estrelles
 s'aconsegueix un adhesiu nou.
