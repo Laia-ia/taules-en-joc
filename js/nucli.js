@@ -81,7 +81,7 @@ window.M = {};
     name: String(name).trim().slice(0, 20) || 'Jugador',
     avatar: avatar || M.pick(M.AVATARS),
     created: Date.now(),
-    facts: {}, stars: 0, stickers: [], days: {}, sessions: [], tools: {}, lastTables: [], studied: {}, newSticker: null
+    facts: {}, stars: 0, stickers: [], days: {}, sessions: [], tools: {}, lastTables: [], studied: {}, newSticker: null, resetAt: 0, nameAt: 0
   });
   M.me = () => M.state.profiles.find(p => p.id === M.state.active) || null;
 
