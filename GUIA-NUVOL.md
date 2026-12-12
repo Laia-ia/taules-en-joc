@@ -16,7 +16,7 @@ Mentre no ho facis, la web funciona igual que abans, tot en l'aparell.
 4. No afegeixis cap targeta: el pla gratuït (Spark) és suficient.
 
 ## 2. Activa l'inici de sessió
-1. Al menú de l'esquerra: **Authentication** → **Comença** (Get started).
+1. Al menú de l'esquerra: **Seguretat** (en castellà *Seguridad*, en anglès *Security*) → **Authentication** → **Comença** (*Comenzar* / *Get started*).
 2. Pestanya **Mètode d'inici de sessió** (Sign-in method):
    - Activa **Correu electrònic/contrasenya** (Email/Password). Només el primer interruptor.
    - Activa **Google** i tria el teu correu com a correu d'assistència.
@@ -27,7 +27,7 @@ Mentre no ho facis, la web funciona igual que abans, tot en l'aparell.
 2. Afegeix `laia-ia.github.io`.
 
 ## 4. Crea la base de dades i posa-hi les regles
-1. Al menú: **Firestore Database** → **Crea una base de dades**.
+1. Al menú: **Bases de dades i emmagatzematge** (*Bases de datos y almacenamiento* / *Databases & Storage*) → **Firestore** → **Crea una base de dades**.
 2. Edició **Standard**. Ubicació: una d'Europa, per exemple **eur3 (Europe)** o **europe-west1 (Bèlgica)**.
    Aquesta tria no es pot canviar després.
 3. Comença en **mode de producció**.
