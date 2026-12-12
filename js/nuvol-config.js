@@ -13,6 +13,6 @@ window.NUVOL_CONFIG = {
   },
 
   // Qui és responsable de les dades i on s'hi pot escriure (surt a la pàgina de privacitat)
-  responsable: '',
-  contacte: ''
+  responsable: 'Sebastià Caba',
+  contacte: 'correuperaia@gmail.com'
 };
