@@ -527,3 +527,4 @@ body[data-route="pares"] .bottom-nav { display: none; }
 .cloud-more { margin-top: 12px; }
 .cloud-more summary { cursor: pointer; font-weight: 700; color: var(--muted); }
 .danger-text { color: var(--bad); }
+.cloud-steps { margin: 6px 0 12px; padding-left: 20px; line-height: 1.4; }
