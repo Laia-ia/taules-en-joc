@@ -15,7 +15,7 @@
     if (!ok) return false;
     const nm = name.value.trim();
     if (!nm) { M.toast('Cal escriure un nom'); return false; }
-    p.name = nm.slice(0, 20); p.avatar = av;
+    p.name = nm.slice(0, 20); p.avatar = av; p.nameAt = Date.now();
     return true;
   };
 
@@ -28,7 +28,8 @@
         h('h1', null, 'Taules en joc'),
         h('p', null, 'Entén les taules de multiplicar amb grups, salts, trucs i jocs. I descobreix maneres de multiplicar que potser no coneixies!'),
         h('button', { class: 'btn btn-primary btn-lg', type: 'button', onclick: create }, 'Comencem! →'),
-        h('p', { class: 'muted small' }, 'Tot es guarda en aquest aparell. No cal internet ni cap compte.')));
+        h('p', { class: 'muted small' }, 'Tot es guarda en aquest aparell. No cal internet ni cap compte.'),
+        M.nuvol && M.nuvol.available ? h('p', { class: 'muted small' }, 'Ja teniu un compte de família? Entreu-hi a la ', h('a', { href: '#/pares' }, 'zona de pares'), ' i apareixeran els vostres infants.') : null));
     } else {
       main.append(h('h1', { class: 'center who-title' }, 'Qui juga avui?'),
         h('div', { class: 'players' }, ps.map(p => h('button', { class: 'player', type: 'button', onclick: () => { M.state.active = p.id; M.save(); M.go('inici'); } },

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacitat · Taules en joc</title>
+  <link rel="icon" href="img/icona.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estils.css">
+  <style>
+    body { padding: 0; }
+    .priv { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; line-height: 1.5; }
+    .priv h1 { font-size: 1.5rem; }
+    .priv h2 { font-size: 1.1rem; margin-top: 22px; }
+  </style>
+</head>
+<body>
+  <main class="priv">
+    <p><a href="./">← Tornar a Taules en joc</a></p>
+    <h1>Política de privacitat</h1>
+    <p class="muted small">Darrera actualització: 12 de desembre de 2026</p>
+
+    <h2>Sense compte: tot queda a l'aparell</h2>
+    <p>Si no creeu cap compte de família, tot el progrés es guarda només al navegador d'aquest aparell. No s'envia res a cap servidor, no hi ha publicitat ni analítica, i no hi ha galetes de seguiment.</p>
+
+    <h2>Amb compte de família</h2>
+    <p>El compte de família és opcional i el crea el pare, la mare o el tutor legal, que hi dona el consentiment. Els infants no tenen compte ni correu.</p>
+    <p><b>Quines dades es guarden:</b></p>
+    <ul>
+      <li>El correu electrònic del compte (o el compte de Google amb què entreu) i la data d'alta.</li>
+      <li>De cada infant: el nom o sobrenom que poseu (recomanem un sobrenom), l'animal triat i el progrés: operacions practicades, encerts i errors, temps de pràctica per dia, estrelles, adhesius, taules estudiades i activitats fetes.</li>
+    </ul>
+    <p><b>Per a què:</b> només per poder continuar amb el mateix progrés des de diversos aparells de la família. No es fan servir per a res més, no es venen ni es cedeixen a ningú.</p>
+    <p><b>Base legal:</b> el consentiment del pare, la mare o el tutor legal en crear el compte (article 6.1.a del RGPD i article 7 de la LOPDGDD per als menors de 14 anys).</p>
+    <p><b>On es guarden:</b> a Firebase, un servei de Google que actua com a encarregat del tractament, en servidors de la Unió Europea.</p>
+    <p><b>Quant de temps:</b> mentre el compte existeixi. Si l'esborreu, s'esborren el compte i totes les dades dels infants del núvol.</p>
+
+    <h2>Els vostres drets</h2>
+    <p>Podeu veure i corregir les dades a la zona de pares, i esborrar-ho tot amb el botó «Esborra el compte i les dades del núvol». També podeu exercir els drets d'accés, rectificació, supressió, oposició, limitació i portabilitat escrivint al responsable, i presentar una reclamació a l'Autoritat Catalana de Protecció de Dades (apdcat.gencat.cat) o a l'Agència Espanyola de Protecció de Dades (aepd.es).</p>
+
+    <h2>Responsable</h2>
+    <p id="resp">Responsable de les dades: <span id="respNom">(pendent d'indicar)</span>. Contacte: <span id="respContacte">(pendent d'indicar)</span>.</p>
+  </main>
+  <script src="js/nuvol-config.js"></script>
+  <script>
+    (function () {
+      var c = window.NUVOL_CONFIG || {};
+      if (c.responsable) document.getElementById('respNom').textContent = c.responsable;
+      if (c.contacte) document.getElementById('respContacte').textContent = c.contacte;
+    })();
+  </script>
+</body>
+</html>
