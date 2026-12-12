@@ -87,7 +87,10 @@
     };
     const pad = h('div', { class: 'keypad pin' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map(k => k === '' ? h('span') :
       h('button', { class: 'kp-key' + (k === 'del' ? ' kp-del' : ''), type: 'button', 'aria-label': k === 'del' ? 'Esborra' : k, onclick: () => press(k) }, k === 'del' ? '⌫' : k)));
-    const onKey = e => { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); };
+    const onKey = e => {
+      // no escriguis al PIN mentre hi ha una finestra oberta o s'escriu en un camp
+      if (document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); };
     addEventListener('keydown', onKey); M.onLeave(() => removeEventListener('keydown', onKey));
     pad.cleanup = () => removeEventListener('keydown', onKey);
     return h('div', { class: 'card pin-card center' }, h('h2', null, title), sub ? h('p', { class: 'muted' }, sub) : null, dots, pad);

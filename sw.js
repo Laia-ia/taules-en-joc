@@ -7,5 +7,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   // primer la xarxa (per rebre les actualitzacions) i, si no n'hi ha, la memòria
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request)));
+  // només desem les respostes bones (així una pàgina d'error no substitueix la còpia bona)
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); } return r; })
+    .catch(() => caches.match(e.request, { ignoreSearch: e.request.mode === 'navigate' }).then(m => m || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined))));
 });

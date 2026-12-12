@@ -6,11 +6,11 @@
   /* Editor de perfil (nom + avatar) */
   M.editProfile = async function (p, isNew) {
     let av = p.avatar;
-    const name = h('input', { class: 'input', maxlength: 20, value: p.name || '', placeholder: 'Nom', 'aria-label': 'Nom', autocomplete: 'off' });
-    const grid = h('div', { class: 'av-grid' });
-    const paint = () => { grid.innerHTML = ''; M.AVATARS.forEach(a => grid.append(h('button', { class: 'av' + (a === av ? ' on' : ''), type: 'button', 'aria-label': 'Avatar ' + a, onclick: () => { av = a; paint(); } }, a))); };
+    const name = h('input', { class: 'input', maxlength: 20, value: p.name || '', placeholder: 'Nom', id: 'nomPerfil', autocomplete: 'off' });
+    const grid = h('div', { class: 'av-grid', role: 'group', 'aria-labelledby': 'triaAnimal' });
+    const paint = () => { grid.innerHTML = ''; M.AVATARS.forEach(a => grid.append(h('button', { class: 'av' + (a === av ? ' on' : ''), type: 'button', 'aria-label': 'Avatar ' + a, 'aria-pressed': a === av ? 'true' : 'false', onclick: () => { av = a; paint(); } }, a))); };
     paint();
-    const ok = await M.modal(h('div', null, h('h2', null, isNew ? 'Nou jugador' : 'Edita el perfil'), h('label', { class: 'lbl' }, 'Com et dius?'), name, h('label', { class: 'lbl' }, 'Tria el teu animal'), grid),
+    const ok = await M.modal(h('div', null, h('h2', null, isNew ? 'Nou jugador' : 'Edita el perfil'), h('label', { class: 'lbl', for: 'nomPerfil' }, 'Com et dius?'), name, h('p', { class: 'lbl', id: 'triaAnimal' }, 'Tria el teu animal'), grid),
       { buttons: [{ label: 'Cancel·la', value: false }, { label: isNew ? 'Crea' : 'Desa', value: true, primary: true }] });
     if (!ok) return false;
     const nm = name.value.trim();

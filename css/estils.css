@@ -136,8 +136,12 @@ body[data-route="pares"] .bottom-nav { display: none; }
 .progress.big { height: 18px; }
 
 /* ---------- Finestres i avisos ---------- */
-.modal-ov { position: fixed; inset: 0; z-index: 100; background: rgba(43, 45, 66, .45); display: grid; place-items: center; padding: 16px; animation: fade .15s; }
-.modal { background: var(--paper); border-radius: 24px; padding: 20px; width: min(440px, 100%); max-height: 90vh; overflow: auto; box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .5); animation: rise .2s; }
+.modal { border: 0; color: var(--ink); background: var(--paper); border-radius: 24px; padding: 20px; width: min(440px, 100% - 32px); max-width: none; max-height: 90vh; overflow: auto; box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .5); }
+.modal[open] { animation: rise .2s; }
+.modal::backdrop { background: rgba(43, 45, 66, .45); animation: fade .15s; }
+/* que el dit no faci córrer la pàgina de sota mentre la finestra és oberta */
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .modal-text { font-size: 1.05rem; }
 .modal-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--safe-b) + 16px); transform: translate(-50%, 20px); opacity: 0; z-index: 120; background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 14px; font-weight: 700; transition: .25s; max-width: 90vw; text-align: center; }

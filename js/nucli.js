@@ -219,22 +219,33 @@ window.M = {};
   }, 10000);
 
   /* ---------- Finestres, avisos i celebracions ---------- */
+  /* Finestra amb <dialog> natiu: el navegador bloqueja la pàgina de darrere, manté el focus a dins,
+     tanca amb Esc o el gest d'enrere i torna el focus on era. */
   M.modal = function (content, { buttons = [{ label: "D'acord", value: true, primary: true }], dismiss = true, cls = '' } = {}) {
     return new Promise(res => {
-      const prevFocus = document.activeElement;
-      const ov = M.h('div', { class: 'modal-ov' });
-      const box = M.h('div', { class: 'modal ' + cls, role: 'dialog', 'aria-modal': 'true' },
+      let result = null;
+      const dlg = M.h('dialog', { class: 'modal ' + cls, closedby: dismiss ? 'any' : 'none' });
+      const pick = v => { result = v; dlg.close(); };
+      dlg.append(M.h('form', { method: 'dialog' },
         content,
         buttons.length ? M.h('div', { class: 'modal-btns' }, buttons.map(b =>
-          M.h('button', { class: 'btn ' + (b.primary ? 'btn-primary' : b.danger ? 'btn-danger' : 'btn-ghost'), onclick: () => close(b.value !== undefined ? b.value : b.label) }, b.label))) : null);
-      ov.append(box);
-      function close(v) { ov.remove(); document.removeEventListener('keydown', onKey, true); if (prevFocus && prevFocus.focus) prevFocus.focus(); res(v); }
-      function onKey(e) { if (e.key === 'Escape' && dismiss) { e.stopPropagation(); close(null); } }
-      if (dismiss) ov.addEventListener('click', e => { if (e.target === ov) close(null); });
-      document.addEventListener('keydown', onKey, true);
-      document.body.append(ov);
-      box.close = close;
-      const f = box.querySelector('input, .btn-primary, button'); if (f) setTimeout(() => f.focus(), 30);
+          // el botó principal és de tipus "submit": així la tecla Retorn d'un camp de text l'activa
+          M.h('button', { class: 'btn ' + (b.primary ? 'btn-primary' : b.danger ? 'btn-danger' : 'btn-ghost'), type: b.primary ? 'submit' : 'button',
+            onclick: () => pick(b.value !== undefined ? b.value : b.label) }, b.label))) : null));
+      const title = dlg.querySelector('h1, h2, h3');
+      if (title) { title.id = title.id || 'dlg-' + Date.now().toString(36); dlg.setAttribute('aria-labelledby', title.id); }
+      const f = dlg.querySelector('input, .btn-primary, button'); if (f) f.autofocus = true;
+      if (!dismiss) dlg.addEventListener('cancel', e => e.preventDefault());
+      else if (!('closedBy' in HTMLDialogElement.prototype)) {
+        // Safari encara no entén closedby="any": tanquem en tocar fora de la finestra
+        const outside = e => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+        let pressedOutside = false;
+        dlg.addEventListener('pointerdown', e => { pressedOutside = outside(e); });
+        dlg.addEventListener('pointerup', e => { if (pressedOutside && outside(e)) dlg.close(); });
+      }
+      dlg.addEventListener('close', () => { dlg.remove(); res(result); });
+      document.body.append(dlg);
+      dlg.showModal();
     });
   };
   M.confirm = (msg, ok = 'Sí', ko = 'No', danger = false) => M.modal(M.h('p', { class: 'modal-text' }, msg), {
@@ -294,7 +305,7 @@ window.M = {};
   };
   addEventListener('keydown', e => {
     const kp = M.activeKeypad;
-    if (!kp || !document.body.contains(kp.el) || document.querySelector('.modal-ov')) return;
+    if (!kp || !document.body.contains(kp.el) || document.querySelector('dialog[open]')) return;
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (/^[0-9]$/.test(e.key)) { kp.press(e.key); e.preventDefault(); }
     else if (e.key === 'Backspace') { kp.press('del'); e.preventDefault(); }
