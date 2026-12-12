@@ -35,7 +35,7 @@ Mentre no ho facis, la web funciona igual que abans, tot en l'aparell.
    [`firestore.rules`](firestore.rules) d'aquest repositori i prem **Publica**.
 
 ## 5. Registra la web i copia la configuració
-1. Roda dentada ⚙️ → **Configuració del projecte** → apartat **Les teves apps** → icona web `</>`.
+1. Menú de l'esquerra: **Configuració** ⚙️ (*Configuración* / *Settings*) → **Configuració del projecte** → pestanya **General** → baixa fins a **Les teves apps** (*Tus apps*) → icona web `</>`.
 2. Posa-hi un nom (per exemple, `web`). **No** cal marcar Firebase Hosting.
 3. Et mostrarà un bloc `firebaseConfig` amb `apiKey`, `authDomain`, `projectId`, etc.
 4. Copia aquests valors al fitxer [`js/nuvol-config.js`](js/nuvol-config.js), dins de `firebase: { ... }`,
