@@ -3,6 +3,7 @@
   "short_name": "Taules",
   "description": "Entén i repassa les taules de multiplicar jugant.",
   "lang": "ca",
+  "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

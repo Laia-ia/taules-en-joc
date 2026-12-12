@@ -97,6 +97,7 @@ FITXERS
 -------
 index.html             Pàgina principal
 css/estils.css         Disseny (mòbil primer, també tauleta i ordinador)
+js/versio.js           Número de versió i data (es veu a la zona de pares)
 js/nucli.js            Dades, progrés, teclat, navegació
 js/visuals.js          Grups, matrius, recta numèrica, dits, pistes
 js/taula.js            Pantalla de cada taula i trucs
@@ -111,3 +112,5 @@ Per personalitzar:
   - Estrelles per adhesiu: ESTRELLES_PER_ADHESIU a js/nucli.js
   - Enunciats dels problemes: llista PROB a js/jocs.js
   - Trucs de cada taula: objecte TRUCS a js/taula.js
+  - Versió: quan publiquis canvis, puja el número i la data a js/versio.js
+    (així la zona de pares ho mostra i el mode sense connexió es renova)
