@@ -114,3 +114,13 @@ Per personalitzar:
   - Trucs de cada taula: objecte TRUCS a js/taula.js
   - Versió: quan publiquis canvis, puja el número i la data a js/versio.js
     (així la zona de pares ho mostra i el mode sense connexió es renova)
+
+
+COMPTE DE FAMÍLIA (OPCIONAL)
+----------------------------
+Els pares poden crear un compte a la zona de pares (correu i contrasenya, o Google)
+perquè el progrés de cada infant es guardi al núvol i es pugui continuar des de
+diversos aparells. Els infants no tenen compte. Funciona també sense connexió: es
+desa a l'aparell i s'envia quan torna a haver-n'hi.
+Per activar-lo cal crear un projecte gratuït de Firebase: vegeu GUIA-NUVOL.md.
+Fitxers: js/nuvol-config.js (configuració), js/nuvol.js, firestore.rules, privacitat.html.
