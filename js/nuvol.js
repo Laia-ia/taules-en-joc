@@ -305,7 +305,10 @@
       out,
       h('button', { class: 'linkish small', type: 'button', onclick: forgot }, 'He oblidat la contrasenya'));
     return [
-      h('p', { class: 'muted small' }, 'Opcional. Amb un compte de família, el progrés de cada infant es guarda al núvol i podeu continuar des de qualsevol mòbil o tauleta. Només hi entren els adults: els infants no necessiten cap compte.'),
+      h('p', { class: 'small' }, 'Guardeu el progrés dels infants al núvol i continueu des de qualsevol mòbil o tauleta. Només hi entren els adults: els infants no necessiten cap compte. Opcional.'),
+      h('ol', { class: 'small cloud-steps' },
+        h('li', null, h('b', null, 'Primer aparell: '), 'escriviu un correu i una contrasenya nova, marqueu la casella i premeu «Crea el compte». Els infants d’aquest aparell s’hi guarden.'),
+        h('li', null, h('b', null, 'Altres aparells: '), 'el mateix correu i la mateixa contrasenya, i premeu «Entra». Hi apareixeran els mateixos infants.')),
       h('p', { class: 'muted small' }, '💡 Per als infants, n’hi ha prou amb un sobrenom. No cal el nom complet.'),
       form
     ];

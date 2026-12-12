@@ -9,6 +9,6 @@ self.addEventListener('fetch', e => {
   if (new URL(e.request.url).origin !== location.origin) return; // el núvol (Firebase) va directe, sense memòria cau
   // primer la xarxa (per rebre les actualitzacions) i, si no n'hi ha, la memòria
   // només desem les respostes bones (així una pàgina d'error no substitueix la còpia bona)
-  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); } return r; })
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); } return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: e.request.mode === 'navigate' }).then(m => m || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined))));
 });
