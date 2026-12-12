@@ -33,8 +33,17 @@
     if (!data || data.app !== 'taules-en-joc' || !Array.isArray(data.profiles)) throw new Error('El codi no té dades vàlides.');
     return data.profiles;
   };
-  /* Combina dos progressos del mateix infant (p. ex. mòbil i tauleta): es queda amb el més recent de cada operació */
-  function mergeProfile(cur, inc) {
+  /* Combina dos progressos del mateix infant (p. ex. mòbil i tauleta): es queda amb el més recent de cada operació.
+     Si en un dels dos s'ha esborrat el progrés (resetAt), només compta el que s'ha fet després d'esborrar-lo. */
+  const PROGRES = ['facts', 'stars', 'stickers', 'days', 'sessions', 'tools', 'studied'];
+  function sinceReset(p, t) {
+    const facts = {}, studied = {}, tools = {};
+    for (const [k, f] of Object.entries(p.facts || {})) if ((f.last || 0) > t) facts[k] = f;
+    for (const [k, d] of Object.entries(p.studied || {})) if (d > t) studied[k] = d;
+    for (const [k, d] of Object.entries(p.tools || {})) if (d > t) tools[k] = d;
+    return { facts, studied, tools, stars: 0, stickers: [], days: {}, sessions: (p.sessions || []).filter(x => x.d > t) };
+  }
+  function mergeProgress(cur, inc) {
     for (const [k, f] of Object.entries(inc.facts || {})) {
       const c = cur.facts[k];
       if (!c) cur.facts[k] = f;
@@ -49,22 +58,39 @@
     const seen = new Set(cur.sessions.map(s => s.d + s.mode));
     (inc.sessions || []).forEach(s => { if (!seen.has(s.d + s.mode)) cur.sessions.push(s); });
     cur.sessions.sort((a, b) => a.d - b.d);
+    if (cur.sessions.length > 150) cur.sessions.splice(0, cur.sessions.length - 150);
     Object.assign(cur.tools, inc.tools || {});
     cur.studied = Object.assign({}, inc.studied || {}, cur.studied || {});
   }
+  M.mergeProfile = function (cur, inc) {
+    const cr = cur.resetAt || 0, ir = inc.resetAt || 0;
+    if (ir > cr) {
+      // l'altre aparell va esborrar el progrés més tard: ens quedem el seu i hi afegim només el que s'ha fet aquí després
+      const mine = sinceReset(cur, ir);
+      PROGRES.forEach(k => { cur[k] = JSON.parse(JSON.stringify(inc[k])); });
+      cur.resetAt = ir;
+      mergeProgress(cur, mine);
+    } else if (ir < cr) mergeProgress(cur, sinceReset(inc, cr));
+    else mergeProgress(cur, inc);
+    if ((inc.nameAt || 0) > (cur.nameAt || 0)) { cur.name = inc.name; cur.avatar = inc.avatar; cur.nameAt = inc.nameAt; }
+  };
+  const mergeProfile = M.mergeProfile;
+  M.sanitizeProfile = sanitize;
   function sanitize(p) {
     const base = M.newProfile(p.name, p.avatar);
     return Object.assign(base, {
       id: typeof p.id === 'string' ? p.id : base.id, created: p.created || Date.now(),
       facts: p.facts && typeof p.facts === 'object' ? p.facts : {}, stars: +p.stars || 0,
       stickers: Array.isArray(p.stickers) ? p.stickers : [], days: p.days || {}, sessions: Array.isArray(p.sessions) ? p.sessions : [],
-      studied: p.studied && typeof p.studied === 'object' ? p.studied : {}, tools: p.tools || {}, lastTables: Array.isArray(p.lastTables) ? p.lastTables : []
+      studied: p.studied && typeof p.studied === 'object' ? p.studied : {}, tools: p.tools || {}, lastTables: Array.isArray(p.lastTables) ? p.lastTables : [],
+      resetAt: +p.resetAt || 0, nameAt: +p.nameAt || 0
     });
   }
   M.importProfiles = function (list) {
     const msgs = [];
     list.forEach(raw => {
       const p = sanitize(raw);
+      if (M.state.deleted && M.state.deleted[p.id]) p.id = M.newProfile('x').id; // s'havia eliminat: torna com a perfil nou
       const cur = M.state.profiles.find(x => x.id === p.id);
       if (cur) { mergeProfile(cur, p); msgs.push(`${cur.name}: progrés combinat`); }
       else { M.state.profiles.push(p); msgs.push(`${p.name}: afegit`); }
@@ -128,7 +154,8 @@
     let pid = (M.me() || M.state.profiles[0] || {}).id;
     const content = h('div');
     const chooser = h('div', { class: 'chips' });
-    area.append(chooser, content, management(), backup(), security());
+    const mng = management();
+    area.append(chooser, content, mng, M.nuvol && M.nuvol.available ? M.nuvol.card() : null, backup(), security());
     function paintChooser() {
       chooser.innerHTML = '';
       M.state.profiles.forEach(p => chooser.append(h('button', { class: 'chip' + (p.id === pid ? ' on' : ''), type: 'button', onclick: () => { pid = p.id; paintChooser(); paint(); } }, p.avatar + ' ' + p.name)));
@@ -140,7 +167,7 @@
       content.append(stats(p));
     }
     paintChooser(); paint();
-    area.refresh = () => { if (!M.state.profiles.find(x => x.id === pid)) pid = (M.state.profiles[0] || {}).id; paintChooser(); paint(); };
+    area.refresh = () => { if (!M.state.profiles.find(x => x.id === pid)) pid = (M.state.profiles[0] || {}).id; paintChooser(); paint(); mng.repaint(); };
     M._dash = area;
   }
   const fmtMin = s => { const m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
@@ -212,16 +239,18 @@
           h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { const r = await M.editProfile(p); if (r) { M.save(); paint(); M._dash.refresh(); M.updateTop(); } } }, '✏️'),
           h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Reinicia el progrés', onclick: async () => {
             if (await M.confirm(`Vols esborrar tot el progrés de ${p.name}? Es mantindrà el perfil.`, 'Esborra el progrés', 'Cancel·la', true)) {
-              Object.assign(p, { facts: {}, stars: 0, stickers: [], days: {}, sessions: [], tools: {}, studied: {} }); M.save(); M._dash.refresh(); M.updateTop();
+              Object.assign(p, { facts: {}, stars: 0, stickers: [], days: {}, sessions: [], tools: {}, studied: {}, resetAt: Date.now() }); M.save(); M._dash.refresh(); M.updateTop();
             } } }, '↺'),
           h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Elimina', onclick: async () => {
             if (await M.confirm(`Vols eliminar ${p.name} i tot el seu progrés? No es pot desfer.`, 'Elimina', 'Cancel·la', true)) {
               M.state.profiles = M.state.profiles.filter(x => x !== p);
+              (M.state.deleted || (M.state.deleted = {}))[p.id] = Date.now(); // perquè no torni a aparèixer des del núvol
               if (M.state.active === p.id) M.state.active = (M.state.profiles[0] || {}).id || null;
               M.save(); paint(); M._dash.refresh(); M.updateTop();
             } } }, '🗑')))));
     }
     paint();
+    box.repaint = paint;
     box.append(list, h('button', { class: 'btn btn-soft', type: 'button', onclick: async () => {
       const p = M.newProfile('', null);
       if (await M.editProfile(p, true)) { M.state.profiles.push(p); if (!M.state.active) M.state.active = p.id; M.save(); paint(); M._dash.refresh(); }
@@ -232,7 +261,7 @@
   /* ---------- Còpia de seguretat i pas entre aparells ---------- */
   function backup() {
     const box = h('div', { class: 'card' }, h('h3', null, '📲 Passar el progrés a un altre aparell'),
-      h('p', { class: 'muted small' }, 'Les dades només es guarden en aquest navegador. Per continuar en un altre aparell, copia el codi i enganxa’l allà, a la zona de pares. Si l’infant ja existeix a l’altre aparell, els progressos es combinen.'));
+      h('p', { class: 'muted small' }, (M.state.cloud ? 'Amb el compte de família no cal: el progrés ja es comparteix sol. Aquest codi serveix com a còpia de seguretat. ' : 'Sense compte de família, les dades només es guarden en aquest navegador. ') + 'Per continuar en un altre aparell, copia el codi i enganxa’l allà, a la zona de pares. Si l’infant ja existeix a l’altre aparell, els progressos es combinen.'));
     const out = h('textarea', { class: 'input code', readonly: true, rows: 4, 'aria-label': 'Codi exportat', placeholder: 'Aquí sortirà el codi…' });
     const sel = h('select', { class: 'input', 'aria-label': 'Què vols exportar' }, h('option', { value: '*' }, 'Tots els infants'), M.state.profiles.map(p => h('option', { value: p.id }, p.name)));
     const make = async () => {
@@ -274,6 +303,15 @@
     return h('div', { class: 'card' }, h('h3', null, '🔒 Seguretat'),
       h('div', { class: 'row-btns' },
         h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { M.state.pin = null; M.save(); M.go('pares?' + Date.now()); } }, 'Canvia el PIN'),
-        h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: () => { unlocked = false; M.go(M.me() ? 'inici' : 'perfils'); } }, 'Surt i bloqueja')));
+        h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: () => { unlocked = false; M.go(M.me() ? 'inici' : 'perfils'); } }, 'Surt i bloqueja')),
+      versio());
+  }
+
+  function versio() {
+    const v = window.VERSIO;
+    if (!v) return null;
+    const [a, m, d] = v.data.split('-').map(Number);
+    const mesos = ['de gener', 'de febrer', 'de març', 'd’abril', 'de maig', 'de juny', 'de juliol', 'd’agost', 'de setembre', 'd’octubre', 'de novembre', 'de desembre'];
+    return h('p', { class: 'muted small center', style: { marginTop: '14px' } }, `Taules en joc · versió ${v.numero} · ${d} ${mesos[m - 1]} de ${a}`);
   }
 })(window.M);
