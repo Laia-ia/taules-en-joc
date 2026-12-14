@@ -1,12 +1,28 @@
 rules_version = '2';
-// Taules en joc · regles de seguretat de Firestore.
-// Cada família només pot llegir i escriure els seus infants: families/{uid}/nens/{id}
-// Copia tot aquest text a Firebase > Firestore Database > Regles i prem «Publica».
+// Regles de Firestore del projecte "taules-en-joc", compartit per tots els portals.
+// Aquest fitxer és el mateix que cal tenir publicat a Firebase: inclou
+// Taules en joc (families/{uid}/nens) i els portals per curs (families/{uid}/cursos/{curs}/nens).
+// Aquest repositori (taules-en-joc) és l'únic que les publica: quan un canvi
+// d'aquest fitxer entra a main, GitHub Actions les publica sol (.github/workflows/regles-firebase.yml).
+// No les publiquis des d'un altre repositori, o se sobreescriurien.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Taules en joc (3r)
     match /families/{uid}/nens/{nen} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
+        && nen.size() <= 40
+        && request.resource.data.keys().hasOnly(['data', 'deleted', 'at'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 200000
+        && request.resource.data.deleted is bool
+        && request.resource.data.at == request.time;
+    }
+    // Portals per curs: Aprenem amb jocs 1r, 2n...
+    match /families/{uid}/cursos/{curs}/nens/{nen} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && curs in ['1r', '2n', '3r', '4t', '5e', '6e']
         && nen.size() <= 40
         && request.resource.data.keys().hasOnly(['data', 'deleted', 'at'])
         && request.resource.data.data is string

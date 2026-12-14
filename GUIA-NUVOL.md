@@ -33,6 +33,7 @@ Mentre no ho facis, la web funciona igual que abans, tot en l'aparell.
 3. Comença en **mode de producció**.
 4. Ves a la pestanya **Regles** (Rules), esborra el que hi ha, enganxa tot el contingut del fitxer
    [`firestore.rules`](firestore.rules) d'aquest repositori i prem **Publica**.
+   Més endavant es publiquen soles: mira «Publicació automàtica de les regles» al final.
 
 ## 5. Registra la web i copia la configuració
 1. Menú de l'esquerra: **Configuració** ⚙️ (*Configuración* / *Settings*) → **Configuració del projecte** → pestanya **General** → baixa fins a **Les teves apps** (*Tus apps*) → icona web `</>`.
@@ -58,3 +59,23 @@ Al mateix fitxer `js/nuvol-config.js`, escriu `responsable` (el teu nom o el del
   la clau `apiKey` perquè només funcioni des de `https://laia-ia.github.io/*`.
 - **Esborrar dades:** cada família pot esborrar el seu compte i totes les dades des de la zona de pares.
   També pots veure i esborrar usuaris des de la consola (Authentication i Firestore).
+
+## Publicació automàtica de les regles
+Les regles de Firestore són **úniques per a tot el projecte** de Firebase, que comparteixen
+Taules en joc i Aprenem amb jocs 1r. Per això només aquest repositori les publica: el fitxer
+[`firestore.rules`](firestore.rules) d'aquí inclou les regles de tots els portals.
+
+Quan un canvi de `firestore.rules` entra a `main`, GitHub Actions
+([`.github/workflows/regles-firebase.yml`](.github/workflows/regles-firebase.yml)) les comprova i
+les publica sol. En un PR només les comprova. També es pot llançar a mà des de la pestanya
+**Actions** → **Regles de Firebase** → **Run workflow**.
+
+Necessita un compte de servei que **només** pot canviar regles (no pot llegir les dades de ningú):
+1. A [Google Cloud Console → Comptes de servei](https://console.cloud.google.com/iam-admin/serviceaccounts?project=taules-en-joc)
+   → **Crea un compte de servei**, nom `publica-regles`.
+2. Rol: **Firebase Rules Admin** (*Administrador de reglas de Firebase*). Cap altre.
+3. Obre el compte → pestanya **Claus** → **Afegeix una clau** → **Crea una clau nova** → **JSON**.
+   Es baixa un fitxer `.json`.
+4. A GitHub, en aquest repositori: **Settings** → **Secrets and variables** → **Actions** →
+   **New repository secret**. Nom: `FIREBASE_REGLES_CLAU`. Valor: tot el contingut del fitxer `.json`.
+5. Esborra el fitxer `.json` de l'ordinador. Si mai cal, el pots anul·lar a la pestanya **Claus**.
