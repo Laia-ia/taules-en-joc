@@ -1,0 +1,38 @@
+# Guarda cada versió publicada amb una etiqueta git (vX.Y.Z de js/versio.js),
+# perquè sempre es pugui tornar enrere. Es fa sol a cada fusió a main.
+name: Etiqueta la versió publicada
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  etiqueta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Crea les etiquetes que falten
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          etiqueta() {  # $1 = versió, $2 = commit
+            if git rev-parse -q --verify "refs/tags/v$1" >/dev/null; then
+              echo "v$1 ja existeix"
+            else
+              git tag -a "v$1" "$2" -m "Taules en joc $1"
+              git push origin "v$1"
+              echo "Creada v$1"
+            fi
+          }
+          # versió publicada abans d'aquest procés
+          etiqueta 1.9.0 0de9a37
+          # versió actual (la de js/versio.js)
+          V=$(grep -oE "numero: '[0-9]+\.[0-9]+\.[0-9]+'" js/versio.js | grep -oE "[0-9]+\.[0-9]+\.[0-9]+")
+          etiqueta "$V" HEAD
