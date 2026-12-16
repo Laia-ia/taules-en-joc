@@ -1,0 +1,105 @@
+# Publica firestore.rules al projecte de Firebase "taules-en-joc".
+# - En un PR: només comprova que les regles són correctes (no publica res).
+# - Quan el canvi entra a main (o el llances a mà): les publica.
+# La clau del compte de servei (només rol "Firebase Rules Admin") és al secret
+# FIREBASE_REGLES_CLAU. No pot llegir ni tocar les dades de les famílies.
+name: Regles de Firebase
+
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules, .github/workflows/regles-firebase.yml]
+  pull_request:
+    paths: [firestore.rules, .github/workflows/regles-firebase.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regles-firebase
+  cancel-in-progress: false
+
+env:
+  PROJECTE: taules-en-joc
+
+jobs:
+  regles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprova que hi ha la clau
+        env:
+          CLAU: ${{ secrets.FIREBASE_REGLES_CLAU }}
+        run: |
+          if [ -z "$CLAU" ]; then
+            echo "::error::Falta el secret FIREBASE_REGLES_CLAU (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      # Obtenim el testimoni d'accés directament amb la clau (JWT signat amb openssl),
+      # així no cal activar cap API més a Google Cloud.
+      - name: Autenticació a Google Cloud
+        id: auth
+        env:
+          CLAU: ${{ secrets.FIREBASE_REGLES_CLAU }}
+        run: |
+          umask 077
+          printf '%s' "$CLAU" > "$RUNNER_TEMP/clau.json"
+          jq -r .private_key "$RUNNER_TEMP/clau.json" > "$RUNNER_TEMP/clau.pem"
+          CORREU=$(jq -r .client_email "$RUNNER_TEMP/clau.json")
+          b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+          ARA=$(date +%s)
+          CAP=$(printf '{"alg":"RS256","typ":"JWT"}' | b64)
+          COS=$(jq -cn --arg e "$CORREU" --argjson t "$ARA" \
+            '{iss: $e, scope: "https://www.googleapis.com/auth/cloud-platform",
+              aud: "https://oauth2.googleapis.com/token", iat: $t, exp: ($t + 600)}' | b64)
+          SIG=$(printf '%s.%s' "$CAP" "$COS" | openssl dgst -sha256 -sign "$RUNNER_TEMP/clau.pem" | b64)
+          rm -f "$RUNNER_TEMP/clau.json" "$RUNNER_TEMP/clau.pem"
+          TOKEN=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+            --data-urlencode grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer \
+            --data-urlencode "assertion=$CAP.$COS.$SIG" | jq -r .access_token)
+          if [ -z "$TOKEN" ] || [ "$TOKEN" = null ]; then
+            echo "::error::Google no ha donat accés amb aquesta clau. Revisa el secret FIREBASE_REGLES_CLAU."
+            exit 1
+          fi
+          echo "::add-mask::$TOKEN"
+          echo "access_token=$TOKEN" >> "$GITHUB_OUTPUT"
+
+      - name: Comprova les regles
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          jq -n --rawfile c firestore.rules \
+            '{source: {files: [{name: "firestore.rules", content: $c}]}}' > peticio.json
+          curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            "https://firebaserules.googleapis.com/v1/projects/$PROJECTE:test" \
+            -d @peticio.json > resultat.json
+          cat resultat.json
+          if jq -e '[.issues[]? | select(.severity == "ERROR")] | length > 0' resultat.json > /dev/null; then
+            echo "::error::Les regles tenen errors (mira el resultat de dalt)."
+            exit 1
+          fi
+          echo "Regles correctes."
+
+      - name: Publica les regles
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            "https://firebaserules.googleapis.com/v1/projects/$PROJECTE/rulesets" \
+            -d @<(jq '{source: .source}' peticio.json) > ruleset.json
+          NOM=$(jq -r .name ruleset.json)
+          echo "Nou conjunt de regles: $NOM"
+          jq -n --arg r "projects/$PROJECTE/releases/cloud.firestore" --arg s "$NOM" \
+            '{release: {name: $r, rulesetName: $s}}' > release.json
+          curl -sS --fail-with-body -X PATCH \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            "https://firebaserules.googleapis.com/v1/projects/$PROJECTE/releases/cloud.firestore" \
+            -d @release.json
+          echo
+          echo "Regles publicades a Firestore."
