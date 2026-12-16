@@ -1,5 +1,12 @@
 TAULES EN JOC
 =============
+*** DES DEL 16-12-2026, TAULES EN JOC ÉS A «APRENEM AMB JOCS 3R» ***
+Nova adreça: https://laia-ia.github.io/aprenem-amb-jocs-3r/matematiques/taules/
+Codi: repositori Laia-ia/aprenem-amb-jocs-3r (matematiques/taules/).
+Aquí només queda una pàgina que hi redirigeix (index.html), un service worker que esborra
+el mode sense connexió antic (sw.js) i les regles de Firestore (firestore.rules, la font
+única per a tots els cursos). La resta de fitxers es mantenen com a història.
+
 Web per entendre i repassar les taules de multiplicar (del 0 al 10), pensada per a
 infants de 3r de primària i per fer-la servir a casa, sobretot des del mòbil.
 

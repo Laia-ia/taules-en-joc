@@ -2,47 +2,36 @@
 <html lang="ca">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fff8ec">
-  <meta name="description" content="Taules en joc: entén i repassa les taules de multiplicar jugant.">
-  <title>Taules en joc</title>
-  <meta name="claude:search" content="Web interactiva en català per entendre i repassar les taules de multiplicar del 0 al 10, pensada per a infants de 8 anys. Té grups, matrius, recta numèrica, trucs per a cada taula, mètodes com el japonès o l'egipci, jocs de memòria i parelles, problemes i un repàs intel·ligent. Disseny colorit per al mòbil, amb estrelles, adhesius i una zona de pares amb PIN.">
-
-  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Taules en joc ara és a Aprenem amb jocs 3r</title>
+  <link rel="canonical" href="https://laia-ia.github.io/aprenem-amb-jocs-3r/matematiques/taules/">
   <link rel="icon" href="img/icona.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="img/icona-180.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="css/estils.css">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; background: #fff8ec; color: #2b2d42; text-align: center; padding: 1.5rem; box-sizing: border-box; }
+    a { display: inline-block; margin-top: 1rem; padding: .8rem 1.4rem; border-radius: 1rem; background: #5b5bd6; color: #fff; font-weight: 800; text-decoration: none; }
+  </style>
+  <script>
+    // Taules en joc s'ha mogut al portal Aprenem amb jocs 3r. És el mateix domini, així que
+    // els infants i el seu progrés hi són (no cal fer res). Hi anem mantenint la pantalla on s'era.
+    (function () {
+      var desti = 'https://laia-ia.github.io/aprenem-amb-jocs-3r/matematiques/taules/index.html' + location.hash;
+      var ves = function () { location.replace(desti); };
+      if ('serviceWorker' in navigator) {
+        // traiem el mode sense connexió antic, perquè no torni a obrir la versió vella
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.filter(function (r) { return r.scope.indexOf('/taules-en-joc/') !== -1; }).map(function (r) { return r.unregister(); }));
+        }).then(ves, ves);
+        setTimeout(ves, 1500);
+      } else ves();
+    })();
+  </script>
 </head>
 <body>
-  <header class="top">
-    <button class="who" id="who" type="button" aria-label="Canvia de jugador"></button>
-    <a class="brand" href="#/inici" aria-label="Taules en joc, inici"><span class="brand-x">×</span> Taules en joc</a>
-    <div class="top-right">
-      <a class="top-stars" href="#/album" aria-label="Estrelles"><span>★</span> <b id="topStars">0</b></a>
-      <a class="top-parents" href="#/pares" aria-label="Zona de pares" title="Zona de pares">👪</a>
-    </div>
-  </header>
-
-  <main id="app"></main>
-
-  <nav class="bottom-nav" aria-label="Menú principal">
-    <a class="nav-btn" data-nav="inici" href="#/inici"><span>🏠</span>Inici</a>
-    <a class="nav-btn" data-nav="eines" href="#/eines"><span>🧰</span>Eines</a>
-    <a class="nav-btn" data-nav="jocs" href="#/jocs"><span>🎮</span>Jocs</a>
-    <a class="nav-btn" data-nav="album" href="#/album"><span>⭐</span>Àlbum</a>
-  </nav>
-
-  <noscript>Aquesta aplicació necessita JavaScript.</noscript>
-  <script src="js/versio.js"></script>
-  <script src="js/nucli.js"></script>
-  <script src="js/visuals.js"></script>
-  <script src="js/jocs.js"></script>
-  <script src="js/taula.js"></script>
-  <script src="js/eines.js"></script>
-  <script src="js/pares.js"></script>
-  <script src="js/nuvol-config.js"></script>
-  <script src="js/nuvol.js"></script>
-  <script src="js/app.js"></script>
+  <main>
+    <h1>Taules en joc ara és a «Aprenem amb jocs 3r»</h1>
+    <p>Els infants i tot el seu progrés hi són. Si teníeu la web a la pantalla d'inici, afegiu-hi la nova.</p>
+    <a href="https://laia-ia.github.io/aprenem-amb-jocs-3r/matematiques/taules/">Anar a Taules en joc →</a>
+  </main>
 </body>
 </html>
